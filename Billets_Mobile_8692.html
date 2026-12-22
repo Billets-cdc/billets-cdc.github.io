@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="fr"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f3a5f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Billets 8692">
+<title>Billets 8692 – Cellulaire</title>
+<style>
+:root{--ink:#1f2933;--muted:#667085;--line:#d9dee5;--bg:#f4f6f8;--card:#fff;--brand:#1f3a5f;--brand2:#2f5d94;--pos:#1b6e3c;--neg:#a12d2d;--warn:#b26a00;--okbg:#e7f4ec;--badbg:#fbeaea;--warnbg:#fff4e0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;background:var(--brand);color:#fff;padding:calc(8px + env(safe-area-inset-top)) 14px 8px;display:flex;align-items:center;gap:10px}
+header .t{font-weight:700;font-size:16px;line-height:1.2}
+header .s{font-size:12.5px;opacity:.85}
+header .sp{flex:1}
+.sync{border:0;border-radius:99px;padding:6px 11px;font:inherit;font-size:12.5px;font-weight:600;background:rgba(255,255,255,.16);color:#fff;white-space:nowrap}
+.sync.warn{background:#ffd78a;color:#5a3600}.sync.err{background:#ffd0d0;color:#8a0000}.sync.ok{background:#cdebd8;color:#0d4a26}
+main{max-width:720px;margin:0 auto;padding:12px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;background:none;padding:8px 2px 9px;font:inherit;font-size:11.5px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:1px}
+nav button b{font-size:21px;font-weight:400;line-height:1.1}
+nav button.on{color:var(--brand);font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:0 0 12px}
+h2{font-size:19px;margin:4px 0 12px}h3{font-size:15px;margin:0 0 8px}
+.muted{color:var(--muted);font-size:13.5px}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px;font-weight:600}
+input,select,textarea{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1px solid #c5ccd6;border-radius:9px;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--brand2);border-color:var(--brand2)}
+.row{display:flex;gap:8px;align-items:flex-end}.row>*{flex:1;min-width:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid #b8c1cc;background:#fff;color:var(--ink);border-radius:10px;padding:11px 14px;font:inherit;font-weight:600;text-decoration:none;cursor:pointer}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.dng{color:var(--neg);border-color:#e2b4b4}
+.btn.big{width:100%;padding:15px;font-size:17px;margin-top:14px}
+.btn.sm{padding:7px 10px;font-size:13.5px;border-radius:8px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.btns .btn{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:4px;border:1px solid #c5ccd6;background:#fff;border-radius:99px;padding:6px 11px;font-size:14.5px;font-variant-numeric:tabular-nums;cursor:pointer;user-select:none}
+.chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.chip.ok{background:var(--okbg);border-color:#a9d6b9;color:#0d4a26}
+.chip.bad{background:var(--badbg);border-color:#e7b3b3;color:#8a1f1f}
+.chip.pend{background:var(--warnbg);border-color:#f0cf96;color:#6b4200}
+.chip .x{font-weight:700;margin-left:2px}
+.kpi{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.kpi div{background:#f1f4f9;border-radius:10px;padding:10px}
+.kpi b{display:block;font-size:22px}
+.kpi span{font-size:12.5px;color:var(--muted)}
+.neg{color:var(--neg)}.pos{color:var(--pos)}
+.it{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 8px;background:#fff}
+.it .h{display:flex;justify-content:space-between;gap:8px;font-weight:600}
+.st{font-size:12.5px;border-radius:99px;padding:2px 9px;white-space:nowrap;font-weight:600}
+.st.a{background:var(--warnbg);color:#6b4200}.st.e{background:#e6eefa;color:#173e74}.st.i{background:var(--okbg);color:#0d4a26}.st.r{background:var(--badbg);color:#8a1f1f}
+.vl{border-bottom:1px solid var(--line);padding:9px 0}.vl:last-child{border:0}
+.vl .h{display:flex;justify-content:space-between;gap:8px}
+details summary{cursor:pointer;font-weight:600;padding:4px 0}
+#toast{position:fixed;left:12px;right:12px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:20;background:#1f2933;color:#fff;padding:12px 14px;border-radius:10px;font-size:14.5px;opacity:0;transform:translateY(10px);transition:.2s;pointer-events:none;text-align:center}
+#toast.on{opacity:1;transform:none}
+dialog{border:0;border-radius:14px;padding:16px;width:min(560px,94vw);max-height:86vh}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.prev{font-size:17px;font-weight:700;margin:10px 0 0}
+.hint{background:#f1f4f9;border-radius:10px;padding:10px 12px;font-size:14px;margin:8px 0}
+.busy{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.photoBox img{max-width:100%;border-radius:8px;margin:8px 0}
+</style>
+</head><body>
+<header><div><div class="t">Billets des œuvres</div><div class="s" id="who"></div></div><div class="sp"></div><button class="sync" id="syncBtn" data-act="syncNow">…</button></header>
+<main id="main"></main>
+<nav id="nav"></nav>
+<div id="toast"></div>
+<dialog id="dlg"><div id="dlgBody"></div></dialog>
+<input type="file" id="camIn" accept="image/*" capture="environment" hidden>
+<input type="file" id="galIn" accept="image/*" hidden>
+<input type="file" id="etatIn" accept=".json,application/json,text/plain" hidden>
+<script>
+"use strict";
+const APP_VERSION='261220-m4';
+const K={cfg:'b8692m.cfg',items:'b8692m.items',etat:'b8692m.etat',draft:'b8692m.drafts',tok:'b8692m.tok',meta:'b8692m.meta'};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ld=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v;}catch(e){return d;}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){toast('Mémoire du cellulaire pleine.');}};
+const round2=n=>Math.round((+n+Number.EPSILON)*100)/100;
+const nf=new Intl.NumberFormat('fr-CA',{style:'currency',currency:'CAD'});
+const money=n=>nf.format(round2(n||0));
+const pad=n=>String(n).padStart(6,'0');
+const iso=()=>new Date().toISOString();
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+const uidNew=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);
+let toastT;function toast(m,ms){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),ms||3200);}
+function plages(nos){const s=[...new Set(nos)].map(Number).sort((a,b)=>a-b),o=[];let st=null,pr=null;for(const n of s){if(st===null){st=pr=n;}else if(n===pr+1){pr=n;}else{o.push([st,pr]);st=pr=n;}}if(st!==null)o.push([st,pr]);return o;}
+const plTxt=nos=>plages(nos).map(([a,b])=>a===b?pad(a):pad(a)+' à '+pad(b)).join(' ; ');
+const expand=pls=>{const o=[];(pls||[]).forEach(([a,b])=>{for(let i=+a;i<=+b&&o.length<20000;i++)o.push(pad(i));});return o;};
+
+/* ===== État ===== */
+let cfg=ld(K.cfg,null),items=ld(K.items,[]),etat=ld(K.etat,null),meta=ld(K.meta,{lastSync:0,err:''}),tok=ld(K.tok,{});
+const ui={tab:'',edit:null};
+function kind(){return ui.tab==='achat'?'achat':(ui.tab==='retour'?'retour':'vente');}
+function draft(){const all=ui.drs||(ui.drs=ld(K.draft,{}));const k=kind();return all[k]||(all[k]=Object.assign(blankDraft(),{type:k}));}
+function resetDraft(x){draft();ui.drs[kind()]=Object.assign(blankDraft(),{type:kind()},x||{});saveDraft();}
+function blankDraft(){return {type:'vente',date:today(),vid:'',nums:[],acheteur:'',tel:'',montant:'',montantMan:false,mode:'',ref:'',note:'',debut:'',fin:'',cout:''};}
+function saveDraft(){sv(K.draft,ui.drs||{});}
+const role=()=>cfg&&cfg.role==='responsable'?'resp':'vend';
+const prix=()=>(etat&&+etat.prix)||10;
+const modes=()=>(etat&&etat.modes&&etat.modes.length)?etat.modes:['Argent','Chèque','Virement'];
+function saveItems(){sv(K.items,items);}
+function saveMeta(){sv(K.meta,meta);}
+const pendingSend=()=>items.filter(x=>!x.envoyeLe||x.modifieLe>x.envoyeLe);
+
+/* ===== Configuration par lien d'installation ===== */
+function readHashCfg(){const m=location.hash.match(/#cfg=([A-Za-z0-9_-]+)/);if(!m)return;
+  try{const s=m[1].replace(/-/g,'+').replace(/_/g,'/'),j=JSON.parse(decodeURIComponent(escape(atob(s+'==='.slice((s.length+3)%4)))));
+    if(cfg&&(cfg.vid!==j.vid||cfg.role!==j.role)&&items.length&&!confirm('Ce cellulaire est configuré pour « '+cfg.nom+' ». Le remplacer par « '+j.nom+' » ?\n(Les saisies non envoyées seront conservées.)')){history.replaceState(null,'',location.pathname+location.search);return;}
+    const keep=cfg&&cfg.lien===j.lien?cfg.drive:null;
+    cfg={role:j.role==='responsable'?'responsable':'vendeur',vid:j.vid||'',nom:j.nom||'',cid:j.cid||'',lien:j.lien||'',conseil:j.conseil||'',mode:(j.cid&&j.lien)?'onedrive':'fichier',drive:keep};
+    sv(K.cfg,cfg);if(!keep){etat=null;localStorage.removeItem(K.etat);}toast('Application configurée pour '+cfg.nom+'.');
+  }catch(e){toast('Lien d\'installation invalide.');}
+  history.replaceState(null,'',location.pathname+location.search);}
+
+/* ===== Connexion Microsoft (OAuth PKCE) ===== */
+const AUTH='https://login.microsoftonline.com/common/oauth2/v2.0';
+const SCOPES='Files.ReadWrite.All offline_access';
+const redirectUri=()=>location.origin+location.pathname;
+const b64u=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const rnd=n=>b64u(crypto.getRandomValues(new Uint8Array(n)));
+async function login(){if(!cfg||!cfg.cid){toast('ID d\'application Microsoft manquant (voir Réglages).');return;}
+  if(!window.crypto||!crypto.subtle){toast('Ouvre l\'application par son adresse https:// pour te connecter.');return;}
+  const v=rnd(48),ch=b64u(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v))),st=rnd(12);
+  localStorage.setItem('b8692m.pkce',JSON.stringify({v,st}));
+  location.href=AUTH+'/authorize?'+new URLSearchParams({client_id:cfg.cid,response_type:'code',redirect_uri:redirectUri(),response_mode:'query',scope:SCOPES,code_challenge:ch,code_challenge_method:'S256',state:st,prompt:'select_account'});}
+async function tokReq(params){const r=await fetch(AUTH+'/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(Object.assign({client_id:cfg.cid,scope:SCOPES},params))});
+  const j=await r.json().catch(()=>({}));if(!r.ok||!j.access_token)throw new Error(j.error_description?j.error_description.split('\r')[0]:'Connexion refusée');
+  tok={at:j.access_token,rt:j.refresh_token||tok.rt,exp:Date.now()+(+j.expires_in||3600)*1000};sv(K.tok,tok);return tok.at;}
+async function handleRedirect(){const q=new URLSearchParams(location.search);if(!q.get('code')&&!q.get('error'))return;
+  const p=ld('b8692m.pkce',{});localStorage.removeItem('b8692m.pkce');history.replaceState(null,'',redirectUri());
+  if(q.get('error')){toast('Connexion annulée : '+(q.get('error_description')||q.get('error')).slice(0,140),6000);return;}
+  if(!p.v||p.st!==q.get('state')){toast('Connexion invalide, recommence.');return;}
+  try{await tokReq({grant_type:'authorization_code',code:q.get('code'),redirect_uri:redirectUri(),code_verifier:p.v});toast('Connecté à OneDrive.');}catch(e){toast('Connexion impossible : '+e.message,6000);}}
+async function accessToken(){if(tok.at&&tok.exp>Date.now()+90000)return tok.at;if(tok.rt){try{return await tokReq({grant_type:'refresh_token',refresh_token:tok.rt});}catch(e){tok={};sv(K.tok,tok);}}return null;}
+function logout(){tok={};sv(K.tok,tok);if(cfg){cfg.drive=null;sv(K.cfg,cfg);}render();toast('Déconnecté.');}
+async function graph(path,opt){opt=opt||{};const at=await accessToken();if(!at){const e=new Error('Connexion requise');e.auth=true;throw e;}
+  const r=await fetch('https://graph.microsoft.com/v1.0'+path,Object.assign({},opt,{headers:Object.assign({Authorization:'Bearer '+at},opt.headers||{})}));
+  if(r.status===401){tok.exp=0;sv(K.tok,tok);const e=new Error('Connexion expirée');e.auth=true;throw e;}return r;}
+async function folder(){if(cfg.drive&&cfg.drive.d)return cfg.drive;
+  const enc='u!'+b64u(new TextEncoder().encode(cfg.lien.trim()));
+  const r=await graph('/shares/'+enc+'/driveItem',{headers:{Prefer:'redeemSharingLink'}});
+  if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error('Dossier OneDrive inaccessible ('+r.status+(j.error&&j.error.message?' : '+j.error.message:'')+'). Vérifie le lien de partage « Peut modifier ».');}
+  const j=await r.json(),ri=j.remoteItem||j;cfg.drive={d:(ri.parentReference||{}).driveId,i:ri.id,nom:j.name||''};sv(K.cfg,cfg);return cfg.drive;}
+const fpath=(f,n)=>'/drives/'+encodeURIComponent(f.d)+'/items/'+encodeURIComponent(f.i)+':/'+n+':/content';
+
+/* ===== Synchronisation ===== */
+let busy=false,again=false;
+function mergeRemote(list){let ch=false;(list||[]).forEach(r=>{if(!r||!r.uid)return;const l=items.find(x=>x.uid===r.uid);
+  if(!l){items.push(Object.assign({},r,{envoyeLe:r.modifieLe||iso()}));ch=true;}else if((r.modifieLe||'')>(l.modifieLe||'')){Object.assign(l,r,{envoyeLe:r.modifieLe});ch=true;}});if(ch)saveItems();}
+function applyEtat(e){if(!e||e.format!=='billets8692-etat')throw new Error('Fichier etat.json non reconnu.');
+  if(cfg.role==='vendeur'&&e.role!=='vendeur')throw new Error('Ce dossier n\'est pas celui d\'un vendeur.');
+  if(cfg.role==='responsable'&&e.role!=='responsable')throw new Error('Ce dossier n\'est pas celui du responsable.');
+  etat=e;sv(K.etat,etat);if(e.vendeur&&!cfg.vid){cfg.vid=e.vendeur.id;sv(K.cfg,cfg);}
+  if(e.vendeur&&(!cfg.nom||cfg.nom==='?')){cfg.nom=(e.vendeur.prenom+' '+e.vendeur.nom).trim();sv(K.cfg,cfg);}
+  const S=e.saisies||{};let ch=false;items.forEach(x=>{const s=S[x.uid];const nv=s?s.etat:'';if((x.statut||'')!==nv||(x.statNote||'')!==(s?s.note||'':'')){x.statut=nv;x.statNote=s?s.note||'':'';x.statLe=s?s.le:'';ch=true;}});if(ch)saveItems();}
+function saisiesDoc(){return {format:'billets8692-saisies',version:1,role:cfg.role,vendeurId:cfg.vid||'',nom:cfg.nom||'',app:APP_VERSION,majLe:iso(),items:items.map(x=>{const o=Object.assign({},x);delete o.envoyeLe;delete o.statut;delete o.statNote;delete o.statLe;return o;})};}
+async function sync(manual){if(!cfg)return;if(cfg.mode!=='onedrive'){if(manual)render();return;}
+  if(busy){again=true;return;}if(!navigator.onLine){meta.err='hors ligne';saveMeta();syncBadge();return;}
+  if(!tok.rt&&!tok.at){meta.err='login';saveMeta();syncBadge();if(manual)render();return;}
+  busy=true;syncBadge();
+  try{const f=await folder();
+    const r=await graph(fpath(f,'etat.json'));if(r.ok)applyEtat(await r.json());else if(r.status!==404)throw new Error('Lecture impossible ('+r.status+')');
+    if(pendingSend().length||manual){const r2=await graph(fpath(f,'saisies.json'));if(r2.ok){const j=await r2.json().catch(()=>null);if(j&&Array.isArray(j.items))mergeRemote(j.items);}
+      const t0=iso(),w=await graph(fpath(f,'saisies.json'),{method:'PUT',headers:{'Content-Type':'text/plain'},body:JSON.stringify(saisiesDoc(),null,1)});
+      if(!w.ok){const j=await w.json().catch(()=>({}));throw new Error('Écriture refusée ('+w.status+(j.error&&j.error.message?' : '+j.error.message:'')+')');}
+      items.forEach(x=>{if(!x.envoyeLe||x.modifieLe>x.envoyeLe)x.envoyeLe=t0;});saveItems();}
+    meta.lastSync=Date.now();meta.err='';
+  }catch(e){meta.err=e.auth?'login':((e&&e.message)||String(e));if(!e.auth&&cfg.drive&&/40[34]/.test(meta.err)){cfg.drive=null;sv(K.cfg,cfg);}}
+  saveMeta();busy=false;if(!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))render();else syncBadge();
+  if(again){again=false;setTimeout(()=>sync(false),300);}}
+function syncBadge(){const b=$('#syncBtn');if(!b)return;const n=pendingSend().length;let c='sync',t;
+  if(!cfg){t='Non configuré';c+=' warn';}
+  else if(cfg.mode!=='onedrive'){t=n?'📤 '+n+' à envoyer':'Mode fichier';c+=n?' warn':'';}
+  else if(busy)t='⟳ Synchro…';
+  else if(meta.err==='login'){t='🔑 Se connecter';c+=' warn';}
+  else if(meta.err==='hors ligne'){t='Hors ligne'+(n?' · '+n+' en attente':'');c+=' warn';}
+  else if(meta.err){t='⚠ Erreur';c+=' err';}
+  else if(n){t='📤 '+n+' à envoyer';c+=' warn';}
+  else t='✓ '+(meta.lastSync?new Date(meta.lastSync).toLocaleTimeString('fr-CA',{hour:'2-digit',minute:'2-digit'}):'OK'),c+=' ok';
+  b.textContent=t;b.className=c;}
+let syncT;function syncSoon(){clearTimeout(syncT);syncT=setTimeout(()=>sync(false),800);}
+
+/* ===== Mode fichier (sans connexion Microsoft) ===== */
+async function shareSaisies(){const txt=JSON.stringify(saisiesDoc(),null,1),f=new File([txt],'saisies.json',{type:'application/json'});
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'saisies.json'});markSent();return;}}catch(e){if(e&&e.name==='AbortError')return;}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download='saisies.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);markSent();}
+function markSent(){const t=iso();items.forEach(x=>{if(!x.envoyeLe||x.modifieLe>x.envoyeLe)x.envoyeLe=t;});saveItems();render();toast('Enregistre saisies.json dans ton dossier OneDrive (remplacer le fichier existant).',6000);}
+async function loadEtatFile(file){try{applyEtat(JSON.parse(await file.text()));meta.lastSync=Date.now();saveMeta();render();toast('Données du maître chargées.');}catch(e){toast(e.message||'Fichier invalide.',5000);}}
+
+/* ===== Lecture des numéros par photo ===== */
+let tessP=null,tessW=null;
+function loadTess(){if(window.Tesseract)return Promise.resolve();if(tessP)return tessP;tessP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';s.onload=res;s.onerror=()=>{tessP=null;rej(new Error('Lecteur de chiffres non téléchargé (connexion Internet requise la première fois).'));};document.head.appendChild(s);});return tessP;}
+async function worker(){if(tessW)return tessW;await loadTess();tessW=await Tesseract.createWorker('eng');await tessW.setParameters({tessedit_char_whitelist:'0123456789 -'});return tessW;}
+function imgCanvas(file,max){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c);};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('Image illisible.'));};im.src=u;});}
+function contrast(c){const x=c.getContext('2d'),d=x.getImageData(0,0,c.width,c.height),p=d.data;let mn=255,mx=0;for(let i=0;i<p.length;i+=4){const g=.299*p[i]+.587*p[i+1]+.114*p[i+2];p[i]=g;if(g<mn)mn=g;if(g>mx)mx=g;}const r=Math.max(1,mx-mn);for(let i=0;i<p.length;i+=4){const g=Math.max(0,Math.min(255,(p[i]-mn)*255/r));p[i]=p[i+1]=p[i+2]=g;}x.putImageData(d,0,0);return c;}
+function redMask(src,th){const c=document.createElement('canvas');c.width=src.width;c.height=src.height;const x=c.getContext('2d');x.drawImage(src,0,0);const d=x.getImageData(0,0,c.width,c.height),q=d.data;for(let i=0;i<q.length;i+=4){const k=(q[i]-(q[i+1]+q[i+2])/2)>th?0:255;q[i]=q[i+1]=q[i+2]=k;}x.putImageData(d,0,0);return c;}
+function numsFrom(text){const T=String(text).split(/\D+/).filter(Boolean),o=[];
+  for(let i=0;i<T.length;i++){const t=T[i];if(t.length<6&&T[i+1]&&t.length+T[i+1].length===6){o.push(t+T[i+1]);i++;continue;}
+    if(t.length===6)o.push(t);else if(t.length===5)o.push(pad(t));else if(t.length===7)o.push(t[0]==='0'?t.slice(1):t.slice(0,6));else if(t.length>=12&&t.length%6===0){for(let k=0;k<t.length;k+=6)o.push(t.slice(k,k+6));}else if(t.length>7){o.push(t.slice(0,6));}}
+  return [...new Set(o)];}
+async function photo(file,target){if(!file)return;const box='<h3>Lecture des numéros</h3><p><span class="busy"></span> Analyse de la photo… passe <span id="ocrPct">0</span> (la première fois, le lecteur se télécharge : quelques secondes)</p>';openDlg(box);
+  try{const c=contrast(await imgCanvas(file,1800));let found=[];
+    if('BarcodeDetector' in window){try{const bd=new BarcodeDetector();(await bd.detect(c)).forEach(b=>found.push(...numsFrom(b.rawValue||'')));}catch(e){}}
+    const w=await worker(),cnt={},add=t=>numsFrom(t).forEach(n=>cnt[n]=(cnt[n]||0)+1);found.forEach(n=>cnt[n]=(cnt[n]||0)+2);
+    const src=await imgCanvas(file,1800),passes=[['g','6'],['g','11'],[60,'11'],[70,'11'],[80,'11']];let k=0;
+    for(const [m,psm] of passes){k++;const pe=document.getElementById('ocrPct');if(pe)pe.textContent=k+' / '+passes.length;await w.setParameters({tessedit_pageseg_mode:psm});const cv=m==='g'?c:redMask(src,m);add((await w.recognize(cv)).data.text);}
+    ocrPick(cnt,target,c.toDataURL('image/jpeg',.6));
+  }catch(e){openDlg('<h3>Lecture des numéros</h3><p class="neg">'+esc(e.message||e)+'</p><p class="muted">Tu peux entrer les numéros au clavier.</p><div class="btns"><button class="btn pri" data-act="dlgClose">OK</button></div>');}}
+let OCR=null;
+function ocrPick(cnt,target,img){if(Array.isArray(cnt)){const o={};cnt.forEach(n=>o[n]=2);cnt=o;}
+  const strong=Object.keys(cnt).filter(n=>cnt[n]>=2),pf={};strong.forEach(n=>{const p=n.slice(0,3);pf[p]=(pf[p]||0)+1;});const best=Object.keys(pf).sort((a,b)=>pf[b]-pf[a])[0];
+  const found=Object.keys(cnt).filter(n=>cnt[n]>=2||(best&&n.slice(0,3)===best)).sort();const junk=Object.keys(cnt).filter(n=>!found.includes(n)).sort();found.push(...junk);const known=target==='verif'||target==='circ'?(etat&&etat.role==='vendeur'?new Set((etat.circ||[]).map(x=>x.n)):null):knownSet();OCR={target,sel:{}};found.forEach(n=>{OCR.sel[n]=!junk.includes(n)&&((target!=='vente'&&target!=='circ')||!known||known.has(n));});
+  if(target==='verif'){const mine=new Set([].concat((etat&&etat.circ||[]).map(x=>x.n),(etat&&etat.vendus||[]).map(x=>x.n),etat&&etat.nonvendus||[]));openDlg('<h3>Vérification</h3>'+(found.length?found.map(n=>{const c=(etat.circ||[]).some(x=>x.n===n),v=(etat.vendus||[]).some(x=>x.n===n);return '<div class="vl"><b>'+n+'</b> — '+(c?'<span class="pos">à ton nom, en circulation</span>':v?'<span class="pos">à ton nom, déjà retourné (vendu)</span>':mine.has(n)?'<span class="pos">à ton nom, non vendu retourné</span>':'<span class="neg">pas à ton nom</span>')+'</div>';}).join(''):'<p class="neg">Aucun numéro lisible. Reprends la photo de plus près.</p>')+'<div class="photoBox"><img src="'+img+'" alt=""></div><div class="btns"><button class="btn pri" data-act="dlgClose">OK</button></div>');return;}
+  openDlg('<h3>Numéros trouvés</h3>'+(found.length?'<p class="muted">Touche un numéro pour le cocher ou le décocher. Vert = un de tes livrets.</p><div class="chips" id="ocrChips">'+ocrChips(found,known)+'</div><div id="ocrGap"></div>':'<p class="neg">Aucun numéro lisible. Reprends la photo de plus près, bien éclairée et droite.</p>')+
+    '<div class="photoBox"><img src="'+img+'" alt=""></div><div class="btns"><button class="btn" data-act="dlgClose">Annuler</button>'+(found.length?'<button class="btn pri" data-act="ocrOk">'+(target==='vente'||target==='circ'?'Ajouter les numéros cochés':'Utiliser')+'</button>':'')+'</div>');
+  OCR.found=found;OCR.known=known;ocrGap();}
+function ocrGap(){const e=document.getElementById('ocrGap');if(!e||!OCR)return;const v=OCR.found.filter(n=>OCR.sel[n]).map(Number).sort((a,b)=>a-b);OCR.gap=[];
+  if(v.length>1&&v[v.length-1]-v[0]<=60){for(let i=v[0];i<=v[v.length-1];i++)if(!v.includes(i))OCR.gap.push(pad(i));}
+  e.innerHTML=OCR.gap.length?'<p class="hint">⚠ Manque dans la suite : <b>'+OCR.gap.join(', ')+'</b> (caché sur la photo ?) <button class="btn sm" data-act="ocrGapAdd">Ajouter aussi</button></p>':'';}
+function ocrChips(found,known){return found.map(n=>'<span class="chip '+(OCR.sel[n]?'on':(known&&known.has(n)?'ok':''))+'" data-act="ocrTog" data-n="'+n+'">'+(OCR.sel[n]?'✓ ':'')+n+'</span>').join('');}
+function ocrOk(){const s=OCR.found.filter(n=>OCR.sel[n]);if(!s.length){toast('Coche au moins un numéro.');return;}const D=draft();
+  if(OCR.target==='circ'){ui.tab='vente';OCR.target='vente';}if(OCR.target==='vente'){let n=0;s.forEach(x=>{if(!D.nums.includes(x)){D.nums.push(x);n++;}});autoMontant();toast(n+' numéro(s) ajouté(s).');}
+  else if(OCR.target==='debut'||OCR.target==='fin'){const v=s.map(Number).sort((a,b)=>a-b);if(OCR.target==='debut'&&v.length>1){D.debut=pad(v[0]);D.fin=pad(v[v.length-1]);}else D[OCR.target]=pad(OCR.target==='fin'?v[v.length-1]:v[0]);}
+  saveDraft();closeDlg();render();}
+function knownSet(){if(!etat)return null;if(etat.role==='vendeur')return new Set((etat.circ||[]).map(x=>x.n));const D=draft();if(D.vid){const v=(etat.vendeurs||[]).find(x=>x.id===D.vid);return new Set(expand(v&&v.circPl));}return new Set(expand(etat.stock));}
+
+/* ===== Dialogue ===== */
+function openDlg(h){$('#dlgBody').innerHTML=h;const d=$('#dlg');if(!d.open)d.showModal();}
+function closeDlg(){const d=$('#dlg');if(d.open)d.close();}
+
+/* ===== Vues ===== */
+const TABS_V=[['achats','📦','Achats'],['livrets','📋','Circulation'],['retour','↩️','Retour'],['hist','🕘','Saisies'],['reg','⚙️','Réglages']];
+const TABS_R=[['resume','📊','Résumé'],['achat','📦','Achat'],['vente','💵','Vente'],['hist','🕘','Saisies'],['reg','⚙️','Réglages']];
+function render(){const T=!cfg?[['reg','⚙️','Réglages']]:(role()==='resp'?TABS_R:TABS_V);if(!T.some(t=>t[0]===ui.tab)&&!(cfg&&ui.tab==='vente'))ui.tab=role()==='resp'?T[0][0]:(T.some(t=>t[0]==='livrets')?'livrets':T[0][0]);
+  $('#nav').innerHTML=T.map(([k,ic,l])=>'<button data-act="tab" data-v="'+k+'" class="'+(ui.tab===k||(ui.tab==='vente'&&k==='livrets'&&role()!=='resp')?'on':'')+'"><b>'+ic+'</b>'+l+'</button>').join('');
+  $('#who').textContent=cfg?(cfg.nom||'')+(role()==='resp'?' · Responsable':''):'Configuration';
+  const tb=etat&&etat.test?'<div style="background:#ffd78a;color:#5a3600;font-weight:700;text-align:center;padding:6px;border-radius:8px;margin-bottom:10px">🧪 MODE TEST – données fictives</div>':'';const f={livrets:vLivrets,achats:vAchatsV,retour:vVente,resume:vResume,vente:vVente,achat:vAchat,hist:vHist,reg:vReg}[ui.tab];$('#main').innerHTML=tb+f();syncBadge();}
+function noData(){return '<div class="card"><h3>Pas encore de données du maître</h3><p class="muted">'+(cfg&&cfg.mode==='onedrive'?(meta.err==='login'?'Connecte-toi à ton compte Microsoft pour lire ton dossier OneDrive.':'Les données arriveront à la prochaine synchronisation.'):'Charge le fichier etat.json de ton dossier OneDrive (Réglages).')+'</p>'+(cfg&&cfg.mode==='onedrive'&&meta.err==='login'?'<button class="btn pri big" data-act="login">Se connecter à OneDrive</button>':'')+'</div>';}
+function majTxt(){return etat&&etat.majLe?'<p class="muted">Données du maître du '+new Date(etat.majLe).toLocaleString('fr-CA',{dateStyle:'medium',timeStyle:'short'})+'</p>':'';}
+function soldTxt(s){return s>0?'<span class="neg">'+money(s)+' dû</span>':(s<0?'<span class="pos">Crédit '+money(-s)+'</span>':'<span class="pos">0,00 $</span>');}
+function localSold(){const s=new Set();items.forEach(x=>{if(x.type!=='achat'&&!x.supprime&&x.statut!=='rejete'&&x.statut!=='integre')(x.nums||[]).forEach(n=>s.add(n));});return s;}
+function vLivrets(){if(!etat)return noData();const e=etat,ls=localSold(),q=(ui.q||'').replace(/\D/g,'');
+  const circ=(e.circ||[]).filter(x=>!q||x.n.includes(q));
+  return '<h2>Circulation – mes livrets en main</h2>'+vKpi()+'<div class="card"><div class="btns" style="margin-top:0"><button class="btn pri" data-act="cam" data-t="circ">📷 Photo → vendre</button><button class="btn" data-act="gal" data-t="circ">🖼 Galerie</button></div><div class="btns"><button class="btn" data-act="tab" data-v="vente">💵 Saisir une vente</button><button class="btn" data-act="tab" data-v="retour">↩️ Faire un retour</button></div></div>'+
+  '<div class="card"><h3>En circulation ('+(e.circ||[]).length+')</h3><input type="search" inputmode="numeric" placeholder="Chercher un numéro" data-in="q" value="'+esc(ui.q||'')+'"><p class="muted" style="margin:8px 0">Touche un livret pour l\'ajouter à une vente. <span class="chip pend" style="padding:1px 8px">orange</span> = vente saisie sur le cellulaire, pas encore intégrée.</p><div class="chips">'+(circ.length?circ.map(x=>'<span class="chip '+(ls.has(x.n)?'pend':'')+'" data-act="quickSell" data-n="'+x.n+'" title="Reçu le '+esc(x.d)+'">'+x.n+'</span>').join(''):'<span class="muted">Aucun.</span>')+'</div></div>'+
+  ((e.vendus||[]).length?'<div class="card"><details><summary>Livrets vendus et remis ('+e.vendus.length+')</summary><p>'+esc(plTxt(e.vendus.map(x=>x.n)))+'</p></details></div>':'')+
+  ((e.nonvendus||[]).length?'<div class="card"><details><summary>Non vendus retournés ('+e.nonvendus.length+')</summary><p>'+esc(plTxt(e.nonvendus))+'</p></details></div>':'');}
+function vKpi(){const e=etat;return '<div class="card"><div class="kpi"><div><b>'+(e.circ||[]).length+'</b><span>livrets en main</span></div><div><b>'+(e.vendus||[]).length+'</b><span>livrets remis (vendus)</span></div><div><b>'+money((e.circ||[]).length*prix())+'</b><span>valeur en main</span></div><div><b>'+soldTxt(+e.solde||0)+'</b><span>solde au conseil</span></div></div>'+majTxt()+'</div>';}
+function vAchatsV(){if(!etat)return noData();const e=etat,R=e.recus;
+  return '<h2>Achats – livrets reçus du conseil</h2>'+vKpi()+'<div class="card"><p class="muted">Prends en photo un livret pour vérifier s\'il est bien à ton nom.</p><div class="btns" style="margin-top:0"><button class="btn pri" data-act="cam" data-t="verif">📷 Photo → vérifier</button><button class="btn" data-act="gal" data-t="verif">🖼 Galerie</button></div></div>'+
+  '<div class="card"><h3>Livrets reçus'+(R?' ('+R.reduce((a,x)=>a+(+x.n||0),0)+')':'')+'</h3>'+(!R?'<p class="muted">Mets le programme maître à jour pour voir le détail des livrets reçus.</p>':R.length?R.map(d=>'<div class="vl"><div class="h"><b>'+esc(d.date)+'</b><span>'+d.n+' livret'+(d.n>1?'s':'')+'</span></div><div class="muted">'+esc((d.plages||[]).map(([a,b])=>a===b?a:a+' à '+b).join(' ; '))+'</div></div>').join(''):'<p class="muted">Aucun livret reçu.</p>')+'</div>';}
+function vRetourHist(){if(!etat||role()==='resp')return '';const R=etat.retours;
+  return (R&&R.length?'<div class="card"><details><summary>Retours déjà enregistrés au maître ('+R.length+')</summary>'+R.map(r=>'<div class="vl"><div class="h"><b>'+esc(r.date)+'</b><span>'+money(r.recu)+'</span></div><div class="muted">'+r.n+' livret(s) : '+esc(r.livrets)+(r.mode?' · '+esc(r.mode):'')+'</div></div>').join('')+'</details></div>':'');}
+function vResume(){if(!etat)return noData();const e=etat,t=e.totaux||{},q=(ui.q||'').toLowerCase(),V=(e.vendeurs||[]).filter(v=>!q||(v.nom+' '+v.numero).toLowerCase().includes(q)||expand(v.circPl).some(n=>n.includes(q)));
+  return '<h2>Résumé de la campagne '+esc(e.campagne||'')+'</h2><div class="card"><div class="kpi"><div><b>'+(t.stock||0)+'</b><span>en stock (conseil)</span></div><div><b>'+(t.circ||0)+'</b><span>chez les vendeurs</span></div><div><b>'+(t.vendu||0)+'</b><span>vendus</span></div><div><b>'+(t.nonvendu||0)+'</b><span>non vendus retournés</span></div></div>'+majTxt()+
+  '<details style="margin-top:8px"><summary>Livrets en stock</summary><p>'+esc((e.stock||[]).map(([a,b])=>a===b?a:a+' à '+b).join(' ; ')||'Aucun')+'</p></details></div>'+
+  '<div class="card"><h3>Vendeurs</h3><input type="search" placeholder="Chercher un nom ou un numéro de livret" data-in="q" value="'+esc(ui.q||'')+'">'+V.map(v=>'<div class="vl"><div class="h"><b>'+esc(v.nom)+'</b>'+soldTxt(+v.solde||0)+'</div><div class="muted">'+(v.circ?v.circ+' livret(s) : '+esc(v.circPl.map(([a,b])=>a===b?a:a+'–'+b).join(', ')):'Aucun livret en main')+(v.tel?' · <a href="tel:'+esc(v.tel.replace(/[^\d+]/g,''))+'">'+esc(v.tel)+'</a>':'')+'</div></div>').join('')+'</div>'+
+  ((e.achats||[]).length?'<div class="card"><details><summary>Derniers achats ('+e.achats.length+')</summary>'+e.achats.map(a=>'<div class="vl">'+esc(a.date)+' · '+esc(a.debut)+' à '+esc(a.fin)+' · '+a.n+' livrets</div>').join('')+'</details></div>':'')+
+  ((e.ventes||[]).length?'<div class="card"><details><summary>Dernières ventes directes ('+e.ventes.length+')</summary>'+e.ventes.map(v=>'<div class="vl">'+esc(v.date)+' · '+esc(v.nom||'—')+' · '+esc(v.livrets)+(v.paye?'':' · <span class="neg">non payé</span>')+'</div>').join('')+'</details></div>':'');}
+function autoMontant(){const D=draft();if(!D.montantMan)D.montant=D.nums.length?String(round2(D.nums.length*prix())).replace('.',','):'';}
+function vVente(){const D=draft(),RT=D.type==='retour';if(!D.mode)D.mode=modes()[0];
+  const known=knownSet(),R=role()==='resp',vs=R&&etat?(etat.vendeurs||[]):[];
+  const quick=!R&&etat?(etat.circ||[]).map(x=>x.n).filter(n=>!D.nums.includes(n)):(R&&D.vid?expand(((etat.vendeurs||[]).find(v=>v.id===D.vid)||{}).circPl).filter(n=>!D.nums.includes(n)):[]);
+  return (RT?vRetourHist():'')+'<h2>'+(RT?(ui.edit?'Modifier le retour':'Nouveau retour au conseil'):(ui.edit?'Modifier la vente':'Nouvelle vente'))+'</h2><div class="card">'+(RT?'<p class="muted">Les talons vendus et l\'argent que tu remets au responsable.</p>':'')+
+  '<label>Date</label><input type="date" data-in="date" value="'+esc(D.date)+'">'+
+  (R?'<label>Vendeur</label><select data-chg="vid"><option value="">— Vente directe par le conseil (livrets en stock) —</option>'+vs.map(v=>'<option value="'+esc(v.id)+'"'+(v.id===D.vid?' selected':'')+'>'+esc(v.nom)+' ('+v.circ+')</option>').join('')+'</select>':'')+
+  '<label>Numéros de livrets '+(RT?'retournés (talons vendus)':'vendus')+' ('+D.nums.length+')</label><div class="chips" style="margin-bottom:8px">'+(D.nums.length?D.nums.slice().sort().map(n=>'<span class="chip '+(known&&!known.has(n)?'bad':'on')+'" data-act="numRm" data-n="'+n+'">'+n+' <span class="x">✕</span></span>').join(''):'<span class="muted">Aucun numéro encore.</span>')+'</div>'+
+  (known&&D.nums.some(n=>!known.has(n))?'<p class="neg" style="font-size:13.5px;margin:0 0 8px">En rouge : numéro pas '+(R&&!D.vid?'en stock':'dans tes livrets')+' selon le maître.</p>':'')+
+  '<div class="btns" style="margin-top:0"><button class="btn pri" data-act="cam" data-t="vente">📷 Photo des numéros</button><button class="btn" data-act="gal" data-t="vente">🖼 Galerie</button></div>'+
+  '<div class="row" style="margin-top:10px"><input type="text" inputmode="numeric" maxlength="6" placeholder="N° (ex. 011234)" id="numIn"><button class="btn" data-act="numAdd" style="flex:0 0 auto">Ajouter</button></div>'+
+  '<details style="margin-top:8px"><summary>Ajouter une plage (de … à …)</summary><div class="row"><input type="text" inputmode="numeric" maxlength="6" placeholder="Début" id="plA"><input type="text" inputmode="numeric" maxlength="6" placeholder="Fin" id="plB"><button class="btn" data-act="plAdd" style="flex:0 0 auto">Ajouter</button></div></details>'+
+  (quick.length?'<details style="margin-top:8px"'+(quick.length<=40?' open':'')+'><summary>'+(R?'Livrets de ce vendeur':'Mes livrets')+' (touche pour ajouter)</summary><div class="chips">'+quick.slice(0,400).map(n=>'<span class="chip" data-act="numPick" data-n="'+n+'">'+n+'</span>').join('')+'</div></details>':'')+
+  (RT?'':'<label>Acheteur (nom)</label><input type="text" data-in="acheteur" value="'+esc(D.acheteur)+'" autocomplete="off">'+
+  '<label>Téléphone de l\'acheteur</label><input type="tel" data-in="tel" value="'+esc(D.tel)+'">')+
+  '<div class="row"><div><label>Montant reçu ($)</label><input type="text" inputmode="decimal" data-in="montant" value="'+esc(D.montant)+'"></div><div><label>Paiement</label><select data-chg="mode">'+modes().map(m=>'<option'+(m===D.mode?' selected':'')+'>'+esc(m)+'</option>').join('')+(RT?'':'<option'+(D.mode==='Non payé'?' selected':'')+'>Non payé</option>')+'</select></div></div>'+
+  (D.mode!=='Argent'&&D.mode!=='Non payé'?'<label>'+(D.mode==='Chèque'?'N° du chèque':'Référence / n° d\'autorisation')+'</label><input type="text" data-in="ref" value="'+esc(D.ref)+'">':'')+
+  '<label>Note</label><input type="text" data-in="note" value="'+esc(D.note)+'">'+
+  '<p class="prev">'+D.nums.length+' livret'+(D.nums.length>1?'s':'')+' = '+money(D.nums.length*prix())+'</p>'+
+  '<button class="btn pri big" data-act="saveVente">'+(ui.edit?'Enregistrer la modification':(RT?'Enregistrer le retour':'Enregistrer la vente'))+'</button>'+(ui.edit?'<button class="btn big" data-act="cancelEdit">Annuler la modification</button>':'<button class="btn big" data-act="clearDraft">Effacer le formulaire</button>')+
+  '<p class="muted" style="text-align:center;margin-top:8px">Le formulaire est enregistré automatiquement sur le cellulaire.</p></div>';}
+function vAchat(){const D=draft();
+  const a=+D.debut,b=+D.fin,ok=/^\d{1,6}$/.test(D.debut)&&/^\d{1,6}$/.test(D.fin)&&a<=b;
+  return '<h2>'+(ui.edit?'Modifier l\'achat':'Achat de livrets')+'</h2><div class="card"><p class="muted">Inscris le premier et le dernier numéro de la boîte. Le maître vérifiera les doublons.</p>'+
+  '<div class="row"><div><label>N° de début</label><input type="text" inputmode="numeric" maxlength="6" data-in="debut" value="'+esc(D.debut)+'" placeholder="011100"></div><div><label>N° de fin</label><input type="text" inputmode="numeric" maxlength="6" data-in="fin" value="'+esc(D.fin)+'" placeholder="011400"></div></div>'+
+  '<div class="btns"><button class="btn" data-act="cam" data-t="debut">📷 Photo début</button><button class="btn" data-act="cam" data-t="fin">📷 Photo fin</button></div>'+
+  '<label>Date d\'achat</label><input type="date" data-in="date" value="'+esc(D.date)+'">'+
+  '<label>Coût total (facultatif)</label><input type="text" inputmode="decimal" data-in="cout" value="'+esc(D.cout)+'">'+
+  '<label>Note</label><input type="text" data-in="note" value="'+esc(D.note)+'">'+
+  '<p class="prev" id="achPrev">'+(ok?pad(a)+' → '+pad(b)+' = '+(b-a+1)+' livret'+(b>a?'s':''):(D.debut||D.fin?'<span class="neg">Numéros incomplets</span>':''))+'</p>'+
+  '<button class="btn pri big" data-act="saveAchat">'+(ui.edit?'Enregistrer la modification':'Enregistrer l\'achat')+'</button>'+(ui.edit?'<button class="btn big" data-act="cancelEdit">Annuler la modification</button>':'')+'</div>';}
+function stTag(x){if(x.supprime)return '<span class="st r">Supprimée</span>';if(x.statut==='integre')return '<span class="st i">✅ Intégrée au maître</span>';if(x.statut==='rejete')return '<span class="st r">⛔ Rejetée</span>';if(!x.envoyeLe||x.modifieLe>x.envoyeLe)return '<span class="st a">📤 À envoyer</span>';return '<span class="st e">✓ Envoyée</span>';}
+function vHist(){const L=items.filter(x=>!x.supprime||!x.statut).slice().sort((a,b)=>String(b.creeLe).localeCompare(String(a.creeLe)));
+  const vn=id=>{const v=etat&&(etat.vendeurs||[]).find(x=>x.id===id);return v?v.nom:'';};
+  return '<h2>Mes saisies</h2>'+(cfg&&cfg.mode!=='onedrive'&&pendingSend().length?'<div class="card"><p>'+pendingSend().length+' saisie(s) à envoyer.</p><button class="btn pri big" data-act="share">📤 Envoyer saisies.json vers OneDrive</button></div>':'')+
+  (L.length?L.filter(x=>!x.supprime).map(x=>'<div class="it"><div class="h"><span>'+(x.type==='achat'?'📦 Achat':(x.type==='retour'?'↩️ Retour':'💵 Vente'))+' · '+esc(x.date)+'</span>'+stTag(x)+'</div><div>'+(x.type==='achat'?esc(x.debut+' à '+x.fin):esc(plTxt(x.nums||[]))+' ('+(x.nums||[]).length+')')+'</div>'+
+    '<div class="muted">'+[x.vendeurId&&role()==='resp'?'Vendeur : '+esc(vn(x.vendeurId)):(x.type==='vente'&&role()==='resp'?'Vente directe':''),x.acheteur?esc(x.acheteur):'',x.tel?esc(x.tel):'',x.montant?money(x.montant):'',x.mode?esc(x.mode+(x.ref?' '+x.ref:'')):'',x.note?esc(x.note):''].filter(Boolean).join(' · ')+'</div>'+
+    (x.statut==='rejete'&&x.statNote?'<div class="neg" style="font-size:14px">Raison : '+esc(x.statNote)+'</div>':'')+
+    (!x.statut?'<div class="btns"><button class="btn sm" data-act="itEdit" data-id="'+esc(x.uid)+'">Modifier</button><button class="btn sm dng" data-act="itDel" data-id="'+esc(x.uid)+'">Supprimer</button></div>':'')+'</div>').join(''):'<div class="card"><p class="muted">Aucune saisie pour le moment.</p></div>');}
+function vReg(){const c=cfg||{role:'vendeur',nom:'',cid:'',lien:'',mode:'onedrive'};const con=!!(tok.rt||tok.at);
+  return '<h2>Réglages</h2>'+(!cfg?'<div class="card"><p>Le plus simple : ouvre le <b>lien d\'installation</b> reçu du responsable des billets. Sinon, remplis ceci :</p></div>':'')+
+  (cfg&&cfg.mode==='onedrive'?'<div class="card"><h3>OneDrive</h3><p>'+(con?'<span class="pos">● Connecté</span>':'<span class="neg">● Pas connecté</span>')+(cfg.drive&&cfg.drive.nom?' · Dossier « '+esc(cfg.drive.nom)+' »':'')+'</p>'+(meta.err&&meta.err!=='login'?'<p class="neg">'+esc(meta.err)+'</p>':'')+(meta.lastSync?'<p class="muted">Dernière synchro : '+new Date(meta.lastSync).toLocaleString('fr-CA')+'</p>':'')+
+    '<div class="btns">'+(con?'<button class="btn pri" data-act="syncNow">⟳ Synchroniser</button><button class="btn" data-act="logout">Se déconnecter</button>':'<button class="btn pri" data-act="login">Se connecter (compte Microsoft)</button>')+'</div></div>':'')+
+  (cfg&&cfg.mode!=='onedrive'?'<div class="card"><h3>Échange par fichier</h3><p class="muted">1. Dans l\'app OneDrive, ouvre ton dossier et choisis <b>etat.json</b>. 2. Après tes saisies, envoie <b>saisies.json</b> dans le même dossier (remplacer).</p><div class="btns"><button class="btn pri" data-act="loadEtat">📥 Charger etat.json</button><button class="btn" data-act="share">📤 Envoyer saisies.json</button></div></div>':'')+
+  '<div class="card"><h3>Configuration</h3><label>Je suis</label><select id="cRole"><option value="vendeur"'+(c.role==='vendeur'?' selected':'')+'>Vendeur</option><option value="responsable"'+(c.role==='responsable'?' selected':'')+'>Responsable des billets</option></select>'+
+  '<label>Nom</label><input type="text" id="cNom" value="'+esc(c.nom)+'">'+
+  '<label>Échange des données</label><select id="cMode"><option value="onedrive"'+(c.mode==='onedrive'?' selected':'')+'>Automatique avec OneDrive (connexion Microsoft)</option><option value="fichier"'+(c.mode!=='onedrive'?' selected':'')+'>Par fichier (sans connexion)</option></select>'+
+  '<label>Lien de partage de mon dossier OneDrive</label><input type="url" id="cLien" value="'+esc(c.lien)+'" placeholder="https://1drv.ms/f/…">'+
+  '<label>ID d\'application Microsoft</label><input type="text" id="cCid" value="'+esc(c.cid)+'" placeholder="xxxxxxxx-xxxx-…">'+
+  '<button class="btn pri big" data-act="cfgSave">Enregistrer la configuration</button></div>'+
+  '<div class="card"><h3>Installer sur l\'écran d\'accueil</h3><p class="muted"><b>iPhone</b> (Safari) : bouton Partager → « Sur l\'écran d\'accueil ». <b>Android</b> (Chrome) : menu ⋮ → « Ajouter à l\'écran d\'accueil ».</p></div>'+
+  '<div class="card"><p class="muted">Version '+APP_VERSION+' · '+items.length+' saisie(s) sur cet appareil</p>'+(cfg?'<button class="btn sm dng" data-act="reset">Réinitialiser cet appareil</button>':'')+'</div>';}
+
+/* ===== Actions ===== */
+function addNums(list){const D=draft();let n=0;list.forEach(x=>{const v=String(x).replace(/\D/g,'');if(!v||v.length>6)return;const p=pad(v);if(!D.nums.includes(p)){D.nums.push(p);n++;}});autoMontant();saveDraft();return n;}
+function vClean(){return draft();}
+function findDup(D){const s=new Set();items.forEach(x=>{if(x.type===draft().type&&!x.supprime&&x.statut!=='rejete'&&x.uid!==ui.edit)(x.nums||[]).forEach(n=>s.add(n));});return D.nums.filter(n=>s.has(n));}
+function saveVente(){const D=draft();if(!D.nums.length){toast('Ajoute au moins un numéro de livret.');return;}if(!D.date){toast('Entre la date.');return;}
+  const known=knownSet(),bad=known?D.nums.filter(n=>!known.has(n)):[];
+  if(bad.length&&!confirm(bad.join(', ')+' : pas '+(role()==='resp'&&!D.vid?'en stock':'dans tes livrets')+' selon le maître. Enregistrer quand même ?'))return;
+  const dup=findDup(D);if(dup.length&&!confirm(dup.join(', ')+' : déjà dans une autre vente sur ce cellulaire. Continuer ?'))return;
+  const m=+String(D.montant).replace(/\s/g,'').replace(',','.')||0;
+  if(D.mode==='Non payé'&&!D.acheteur.trim()){toast('Non payé : entre le nom de l\'acheteur.');return;}
+  const t=iso(),base={type:D.type==='retour'?'retour':'vente',date:D.date,nums:D.nums.slice().sort(),livrets:D.nums.slice().sort(),vendeurId:role()==='resp'?D.vid:(cfg.vid||''),acheteur:D.acheteur.trim(),tel:D.tel.trim(),montant:D.mode==='Non payé'?0:round2(m),mode:D.mode,ref:D.ref.trim(),note:D.note.trim(),modifieLe:t};
+  if(ui.edit){const x=items.find(y=>y.uid===ui.edit);if(x&&!x.statut)Object.assign(x,base);ui.edit=null;}else items.push(Object.assign({uid:uidNew(),creeLe:t},base));
+  saveItems();resetDraft({date:D.date,vid:D.vid,mode:D.mode});render();toast((D.type==='retour'?'Retour':'Vente')+' enregistré(e)'+(cfg.mode==='onedrive'?' — envoi automatique.':'.'));syncSoon();}
+function saveAchat(){const D=draft(),a=String(D.debut).trim(),b=String(D.fin).trim();if(!/^\d{1,6}$/.test(a)||!/^\d{1,6}$/.test(b)||+a>+b){toast('Numéros de début et de fin invalides.');return;}if(+b-+a+1>5000){toast('Plage trop grande (maximum 5000).');return;}if(!D.date){toast('Entre la date.');return;}
+  const t=iso(),base={type:'achat',date:D.date,debut:pad(a),fin:pad(b),n:+b-+a+1,cout:+String(D.cout).replace(/\s/g,'').replace(',','.')||0,note:D.note.trim(),livrets:[],modifieLe:t};
+  if(ui.edit){const x=items.find(y=>y.uid===ui.edit);if(x&&!x.statut)Object.assign(x,base);ui.edit=null;}else items.push(Object.assign({uid:uidNew(),creeLe:t},base));
+  saveItems();resetDraft({date:D.date});render();toast('Achat enregistré'+(cfg.mode==='onedrive'?' — envoi automatique.':'.'));syncSoon();}
+const ACT={
+  tab:el=>{ui.tab=el.dataset.v;ui.q='';render();window.scrollTo(0,0);},
+  syncNow:()=>{if(!cfg){ui.tab='reg';render();return;}if(cfg.mode!=='onedrive'){ui.tab='reg';render();return;}if(meta.err==='login'||!(tok.rt||tok.at)){login();return;}sync(true).then(()=>toast(meta.err?'Erreur : '+meta.err:'Synchronisé.',meta.err?6000:2500));},
+  login:login,logout:logout,
+  quickSell:el=>{ui.tab='vente';addNums([el.dataset.n]);render();toast(el.dataset.n+' ajouté à la vente.');},
+  numRm:el=>{const D=draft();D.nums=D.nums.filter(n=>n!==el.dataset.n);autoMontant();saveDraft();render();},
+  numPick:el=>{addNums([el.dataset.n]);render();},
+  numAdd:()=>{const i=$('#numIn'),v=i.value.replace(/\D/g,'');if(!v){toast('Entre un numéro.');return;}if(v.length>6){toast('6 chiffres maximum.');return;}addNums([v]);render();setTimeout(()=>{const j=$('#numIn');if(j)j.focus();},0);},
+  plAdd:()=>{const a=+$('#plA').value.replace(/\D/g,''),b=+$('#plB').value.replace(/\D/g,'');if(!a||!b||a>b){toast('Plage invalide.');return;}if(b-a>200){toast('Plage trop grande (maximum 200 livrets).');return;}const L=[];for(let i=a;i<=b;i++)L.push(i);toast(addNums(L)+' numéro(s) ajouté(s).');render();},
+  cam:el=>{ui.camT=el.dataset.t;$('#camIn').click();},gal:el=>{ui.camT=el.dataset.t;$('#galIn').click();},
+  ocrTog:el=>{const n=el.dataset.n;OCR.sel[n]=!OCR.sel[n];$('#ocrChips').innerHTML=ocrChips(OCR.found,OCR.known);ocrGap();},
+  ocrGapAdd:()=>{OCR.gap.forEach(n=>{if(!OCR.found.includes(n))OCR.found.push(n);OCR.sel[n]=true;});OCR.found.sort();$('#ocrChips').innerHTML=ocrChips(OCR.found,OCR.known);ocrGap();},ocrOk:ocrOk,dlgClose:closeDlg,
+  saveVente:saveVente,saveAchat:saveAchat,
+  clearDraft:()=>{if(!confirm('Effacer le formulaire ?'))return;const D=draft();resetDraft({date:D.date,vid:D.vid});render();},
+  cancelEdit:()=>{ui.edit=null;resetDraft();render();},
+  itEdit:el=>{const x=items.find(y=>y.uid===el.dataset.id);if(!x||x.statut)return;ui.edit=x.uid;ui.tab=x.type==='achat'?'achat':(x.type==='retour'?'retour':'vente');resetDraft({date:x.date,vid:x.vendeurId||'',nums:(x.nums||[]).slice(),acheteur:x.acheteur||'',tel:x.tel||'',montant:x.montant?String(x.montant).replace('.',','):'',montantMan:true,mode:x.mode||'',ref:x.ref||'',note:x.note||'',debut:x.debut||'',fin:x.fin||'',cout:x.cout?String(x.cout):''});render();},
+  itDel:el=>{const x=items.find(y=>y.uid===el.dataset.id);if(!x||x.statut)return;if(!confirm('Supprimer cette saisie ?'))return;if(!x.envoyeLe)items=items.filter(y=>y!==x);else{x.supprime=true;x.modifieLe=iso();}saveItems();render();syncSoon();},
+  share:shareSaisies,loadEtat:()=>$('#etatIn').click(),
+  cfgSave:()=>{const r=$('#cRole').value,n=$('#cNom').value.trim(),m=$('#cMode').value,l=$('#cLien').value.trim(),c=$('#cCid').value.trim();
+    if(m==='onedrive'&&(!l||!c)){toast('Pour OneDrive : le lien de partage et l\'ID d\'application sont requis.');return;}
+    const chg=!cfg||cfg.lien!==l||cfg.role!==r;cfg=Object.assign(cfg||{},{role:r,nom:n||'?',mode:m,lien:l,cid:c});if(chg){cfg.drive=null;cfg.vid=r==='vendeur'?(chg?'':cfg.vid):'';etat=null;localStorage.removeItem(K.etat);}
+    sv(K.cfg,cfg);render();toast('Configuration enregistrée.');if(m==='onedrive'){if(tok.rt)sync(true);else login();}},
+  reset:()=>{const n=pendingSend().length;if(!confirm((n?'ATTENTION : '+n+' saisie(s) pas encore envoyée(s) seront perdues.\n':'')+'Effacer toutes les données de l\'application sur ce cellulaire ?'))return;Object.values(K).forEach(k=>localStorage.removeItem(k));location.reload();}
+};
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const f=ACT[el.dataset.act];if(f){e.preventDefault();f(el);}});
+document.addEventListener('input',e=>{const t=e.target,k=t.dataset&&t.dataset.in;if(!k)return;
+  if(k==='q'){ui.q=t.value;const p=t.selectionStart;render();const n=document.querySelector('[data-in="q"]');if(n){n.focus();try{n.setSelectionRange(p,p);}catch(x){}}return;}
+  const D=draft();D[k]=t.value;if(k==='montant')D.montantMan=t.value.trim()!=='';if(k==='debut'||k==='fin'){D[k]=t.value.replace(/\D/g,'').slice(0,6);if(t.value!==D[k])t.value=D[k];const a=+D.debut,b=+D.fin,ok=D.debut&&D.fin&&a<=b,p=$('#achPrev');if(p)p.innerHTML=ok?pad(a)+' → '+pad(b)+' = '+(b-a+1)+' livret'+(b>a?'s':''):'';}saveDraft();});
+document.addEventListener('change',e=>{const t=e.target,k=t.dataset&&t.dataset.chg;if(!k)return;const D=draft();D[k]=t.value;if(k==='vid'){D.nums=[];autoMontant();}if(k==='mode'&&t.value==='Non payé')D.montant='';saveDraft();render();});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='numIn'){e.preventDefault();ACT.numAdd();}});
+$('#camIn').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';photo(f,ui.camT||'vente');});
+$('#galIn').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';photo(f,ui.camT||'vente');});
+$('#etatIn').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)loadEtatFile(f);});
+window.addEventListener('online',()=>sync(false));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync(false);});
+setInterval(()=>{if(!document.hidden)sync(false);},60000);
+
+(async()=>{readHashCfg();if(cfg)await handleRedirect();if(!cfg)ui.tab='reg';render();if(cfg&&cfg.mode==='onedrive')sync(true);})();
+</script>
+</body></html>
