@@ -76,7 +76,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 <input type="file" id="etatIn" accept=".json,application/json,text/plain" hidden>
 <script>
 "use strict";
-const APP_VERSION='261222-m6';
+const APP_VERSION='261223-m7';
 const K={cfg:'b8692m.cfg',items:'b8692m.items',etat:'b8692m.etat',draft:'b8692m.drafts',tok:'b8692m.tok',meta:'b8692m.meta'};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -251,9 +251,12 @@ function noData(){return '<div class="card"><h3>Pas encore de données du maîtr
 function majTxt(){return etat&&etat.majLe?'<p class="muted">Données du maître du '+new Date(etat.majLe).toLocaleString('fr-CA',{dateStyle:'medium',timeStyle:'short'})+'</p>':'';}
 function soldTxt(s){return s>0?'<span class="neg">'+money(s)+' dû</span>':(s<0?'<span class="pos">Crédit '+money(-s)+'</span>':'<span class="pos">0,00 $</span>');}
 function localSold(){const s=new Set();items.forEach(x=>{if(x.type!=='achat'&&!x.supprime&&x.statut!=='rejete'&&x.statut!=='integre')(x.nums||[]).forEach(n=>s.add(n));});return s;}
+function pendSold(){const circ=new Set(((etat&&etat.circ)||[]).map(x=>x.n)),ret=new Set(),o=[];items.forEach(x=>{if(x.type==='retour'&&!x.supprime&&x.statut!=='rejete')(x.nums||[]).forEach(n=>ret.add(n));});
+  items.forEach(x=>{if(x.type==='vente'&&!x.supprime&&x.statut!=='rejete'&&x.statut!=='integre')(x.nums||[]).forEach(n=>{if(circ.has(n)&&!ret.has(n)&&!o.includes(n))o.push(n);});});return o.sort();}
+function remBox(){if(role()!=='vend'||!etat)return '';const L=pendSold();if(!L.length)return '';return '<div class="card" style="border-left:4px solid #e0a43a;background:#fff8ec"><b>🧾 À remettre au conseil : '+L.length+' talon'+(L.length>1?'s':'')+' · '+money(L.length*prix())+'</b><p class="muted" style="margin:4px 0 8px">Ventes saisies sur le cellulaire, pas encore retournées : '+esc(L.join(', '))+'</p><button class="btn pri" data-act="retPend">↩️ Faire le retour de ces talons</button></div>';}
 function vLivrets(){if(!etat)return noData();const e=etat,ls=localSold(),q=(ui.q||'').replace(/\D/g,'');
   const circ=(e.circ||[]).filter(x=>!q||x.n.includes(q));
-  return '<h2>Circulation – mes livrets en main</h2>'+vKpi()+'<div class="card"><div class="btns" style="margin-top:0"><button class="btn pri" data-act="cam" data-t="circ">📷 Photo → vendre</button><button class="btn" data-act="gal" data-t="circ">🖼 Galerie</button></div><div class="btns"><button class="btn" data-act="tab" data-v="vente">💵 Saisir une vente</button><button class="btn" data-act="tab" data-v="retour">↩️ Faire un retour</button></div></div>'+
+  return '<h2>Circulation – mes livrets en main</h2>'+vKpi()+remBox()+'<div class="card"><div class="btns" style="margin-top:0"><button class="btn pri" data-act="cam" data-t="circ">📷 Photo → vendre</button><button class="btn" data-act="gal" data-t="circ">🖼 Galerie</button></div><div class="btns"><button class="btn" data-act="tab" data-v="vente">💵 Saisir une vente</button><button class="btn" data-act="tab" data-v="retour">↩️ Faire un retour</button></div></div>'+
   '<div class="card"><h3>En circulation ('+(e.circ||[]).length+')</h3><input type="search" inputmode="numeric" placeholder="Chercher un numéro" data-in="q" value="'+esc(ui.q||'')+'"><p class="muted" style="margin:8px 0">Touche un livret pour l\'ajouter à une vente. <span class="chip pend" style="padding:1px 8px">orange</span> = vente saisie sur le cellulaire, pas encore intégrée.</p><div class="chips">'+(circ.length?circ.map(x=>'<span class="chip '+(ls.has(x.n)?'pend':'')+'" data-act="quickSell" data-n="'+x.n+'" title="Reçu le '+esc(x.d)+'">'+x.n+'</span>').join(''):'<span class="muted">Aucun.</span>')+'</div></div>'+
   ((e.vendus||[]).length?'<div class="card"><details><summary>Livrets vendus et remis ('+e.vendus.length+')</summary><p>'+esc(plTxt(e.vendus.map(x=>x.n)))+'</p></details></div>':'')+
   ((e.nonvendus||[]).length?'<div class="card"><details><summary>Non vendus retournés ('+e.nonvendus.length+')</summary><p>'+esc(plTxt(e.nonvendus))+'</p></details></div>':'');}
@@ -273,6 +276,7 @@ function autoMontant(){const D=draft();if(!D.montantMan)D.montant=D.nums.length?
 function vVente(){const D=draft(),RT=D.type==='retour';if(!D.mode)D.mode=modes()[0];
   const known=knownSet(),R=role()==='resp',vs=R&&etat?(etat.vendeurs||[]):[];
   const used=new Set();items.forEach(x=>{if(x.type==='achat'||x.supprime||x.statut==='rejete'||x.uid===ui.edit)return;if(R&&(x.vendeurId||'')!==(D.vid||''))return;if(RT?x.type==='retour':true)(x.nums||[]).forEach(n=>used.add(n));});
+  const PS=RT&&!R?pendSold():[],psAdd=PS.filter(n=>!D.nums.includes(n));
   const quick=(!R&&etat?(etat.circ||[]).map(x=>x.n):(R&&D.vid?expand(((etat.vendeurs||[]).find(v=>v.id===D.vid)||{}).circPl):[])).filter(n=>!D.nums.includes(n)&&!used.has(n));
   return (RT?vRetourHist():'')+'<h2>'+(RT?(ui.edit?'Modifier le retour':'Nouveau retour au conseil'):(ui.edit?'Modifier la vente':'Nouvelle vente'))+'</h2><div class="card">'+(RT?'<p class="muted">Les talons vendus et l\'argent que tu remets au responsable.</p>':'')+
   '<label>Date</label><input type="date" data-in="date" value="'+esc(D.date)+'">'+
@@ -282,7 +286,7 @@ function vVente(){const D=draft(),RT=D.type==='retour';if(!D.mode)D.mode=modes()
   '<div class="btns" style="margin-top:0"><button class="btn pri" data-act="cam" data-t="vente">📷 Photo des numéros</button><button class="btn" data-act="gal" data-t="vente">🖼 Galerie</button></div>'+
   '<div class="row" style="margin-top:10px"><input type="text" inputmode="numeric" maxlength="6" placeholder="N° (ex. 011234)" id="numIn"><button class="btn" data-act="numAdd" style="flex:0 0 auto">Ajouter</button></div>'+
   '<details style="margin-top:8px"><summary>Ajouter une plage (de … à …)</summary><div class="row"><input type="text" inputmode="numeric" maxlength="6" placeholder="Début" id="plA"><input type="text" inputmode="numeric" maxlength="6" placeholder="Fin" id="plB"><button class="btn" data-act="plAdd" style="flex:0 0 auto">Ajouter</button></div></details>'+
-  (quick.length?'<details style="margin-top:8px"'+(quick.length<=40?' open':'')+'><summary>'+(R?'Livrets de ce vendeur':'Mes livrets')+' (touche pour ajouter)</summary><div class="chips">'+quick.slice(0,400).map(n=>'<span class="chip" data-act="numPick" data-n="'+n+'">'+n+'</span>').join('')+'</div></details>':'')+
+  (psAdd.length?'<button class="btn big" style="margin-top:8px;background:#fff8ec;border-color:#e0a43a" data-act="retPend">➕ Ajouter mes '+psAdd.length+' vente'+(psAdd.length>1?'s':'')+' non remise'+(psAdd.length>1?'s':'')+'</button>':'')+(quick.length?'<details style="margin-top:8px"'+(quick.length<=40?' open':'')+'><summary>'+(R?'Livrets de ce vendeur':'Mes livrets')+' (touche pour ajouter)</summary><div class="chips">'+quick.slice(0,400).map(n=>'<span class="chip'+(RT&&PS.includes(n)?' pend':'')+'" data-act="numPick" data-n="'+n+'">'+n+'</span>').join('')+'</div>'+(RT&&PS.length?'<p class="muted" style="margin:6px 0 0"><span class="chip pend" style="cursor:default">orange</span> = vendu sur le cellulaire</p>':'')+'</details>':'')+
   (RT?'':'<label>Acheteur (nom)</label><input type="text" data-in="acheteur" value="'+esc(D.acheteur)+'" autocomplete="off">'+
   '<label>Téléphone de l\'acheteur</label><input type="tel" data-in="tel" value="'+esc(D.tel)+'">')+
   '<div class="row"><div><label>Montant reçu ($)</label><input type="text" inputmode="decimal" data-in="montant" value="'+esc(D.montant)+'"></div><div><label>Paiement</label><select data-chg="mode">'+modes().map(m=>'<option'+(m===D.mode?' selected':'')+'>'+esc(m)+'</option>').join('')+(RT?'':'<option'+(D.mode==='Non payé'?' selected':'')+'>Non payé</option>')+'</select></div></div>'+
@@ -304,7 +308,8 @@ function vAchat(){const D=draft();
 function stTag(x){if(x.supprime)return '<span class="st r">Supprimée</span>';if(x.statut==='integre')return '<span class="st i">✅ Intégrée au maître</span>';if(x.statut==='rejete')return '<span class="st r">⛔ Rejetée</span>';if(!x.envoyeLe||x.modifieLe>x.envoyeLe)return '<span class="st a">📤 À envoyer</span>';return '<span class="st e">✓ Envoyée</span>';}
 function vHist(){const L=items.filter(x=>!x.supprime||!x.statut).slice().sort((a,b)=>String(b.creeLe).localeCompare(String(a.creeLe)));
   const vn=id=>{const v=etat&&(etat.vendeurs||[]).find(x=>x.id===id);return v?v.nom:'';};
-  return '<h2>Mes saisies</h2>'+(cfg&&cfg.mode!=='onedrive'&&pendingSend().length?'<div class="card"><p>'+pendingSend().length+' saisie(s) à envoyer.</p><button class="btn pri big" data-act="share">📤 Envoyer saisies.json vers OneDrive</button></div>':'')+
+  const vv=items.filter(x=>x.type==='vente'&&!x.supprime&&x.statut!=='rejete'),nv=vv.reduce((t,x)=>t+(x.nums||[]).length,0),mv=vv.reduce((t,x)=>t+(+String(x.montant||0).replace(',','.')||0),0);
+  return '<h2>Mes saisies</h2>'+(vv.length?'<div class="card"><div class="kpi"><div><b>'+nv+'</b><span>livret'+(nv>1?'s':'')+' vendu'+(nv>1?'s':'')+' sur le cellulaire</span></div><div><b>'+money(mv)+'</b><span>montant reçu</span></div></div></div>':'')+(cfg&&cfg.mode!=='onedrive'&&pendingSend().length?'<div class="card"><p>'+pendingSend().length+' saisie(s) à envoyer.</p><button class="btn pri big" data-act="share">📤 Envoyer saisies.json vers OneDrive</button></div>':'')+
   (L.length?L.filter(x=>!x.supprime).map(x=>'<div class="it"><div class="h"><span>'+(x.type==='achat'?'📦 Achat':(x.type==='retour'?'↩️ Retour':'💵 Vente'))+' · '+esc(x.date)+'</span>'+stTag(x)+'</div><div>'+(x.type==='achat'?esc(x.debut+' à '+x.fin):esc(plTxt(x.nums||[]))+' ('+(x.nums||[]).length+')')+'</div>'+
     '<div class="muted">'+[x.vendeurId&&role()==='resp'?'Vendeur : '+esc(vn(x.vendeurId)):(x.type==='vente'&&role()==='resp'?'Vente directe':''),x.acheteur?esc(x.acheteur):'',x.tel?esc(x.tel):'',x.montant?money(x.montant):'',x.mode?esc(x.mode+(x.ref?' '+x.ref:'')):'',x.note?esc(x.note):''].filter(Boolean).join(' · ')+'</div>'+
     (x.statut==='rejete'&&x.statNote?'<div class="neg" style="font-size:14px">Raison : '+esc(x.statNote)+'</div>':'')+
@@ -314,13 +319,13 @@ function vReg(){const c=cfg||{role:'vendeur',nom:'',cid:'',lien:'',mode:'onedriv
   (cfg&&cfg.mode==='onedrive'?'<div class="card"><h3>OneDrive</h3><p>'+(con?'<span class="pos">● Connecté</span>':'<span class="neg">● Pas connecté</span>')+(cfg.drive&&cfg.drive.nom?' · Dossier « '+esc(cfg.drive.nom)+' »':'')+'</p>'+(meta.err&&meta.err!=='login'?'<p class="neg">'+esc(meta.err)+'</p>':'')+(meta.lastSync?'<p class="muted">Dernière synchro : '+new Date(meta.lastSync).toLocaleString('fr-CA')+'</p>':'')+
     '<div class="btns">'+(con?'<button class="btn pri" data-act="syncNow">⟳ Synchroniser</button><button class="btn" data-act="logout">Se déconnecter</button>':'<button class="btn pri" data-act="login">Se connecter (compte Microsoft)</button>')+'</div></div>':'')+
   (cfg&&cfg.mode!=='onedrive'?'<div class="card"><h3>Échange par fichier</h3><p class="muted">1. Dans l\'app OneDrive, ouvre ton dossier et choisis <b>etat.json</b>. 2. Après tes saisies, envoie <b>saisies.json</b> dans le même dossier (remplacer).</p><div class="btns"><button class="btn pri" data-act="loadEtat">📥 Charger etat.json</button><button class="btn" data-act="share">📤 Envoyer saisies.json</button></div></div>':'')+
-  '<div class="card"><h3>Configuration</h3><label>Je suis</label><select id="cRole"><option value="vendeur"'+(c.role==='vendeur'?' selected':'')+'>Vendeur</option><option value="responsable"'+(c.role==='responsable'?' selected':'')+'>Responsable des billets</option></select>'+
+  (cfg&&cfg.cid&&cfg.lien?'<div class="card"><details><summary><b>Configuration</b> <span class="muted">(reçue par le lien d\'installation : '+esc(cfg.nom)+')</span></summary><p class="muted">Tu n\'as rien à changer ici. Modifie seulement si le responsable te le demande.</p>':'<div class="card"><h3>Configuration</h3>')+'<label>Je suis</label><select id="cRole"><option value="vendeur"'+(c.role==='vendeur'?' selected':'')+'>Vendeur</option><option value="responsable"'+(c.role==='responsable'?' selected':'')+'>Responsable des billets</option></select>'+
   '<label>Nom</label><input type="text" id="cNom" value="'+esc(c.nom)+'">'+
   '<label>Échange des données</label><select id="cMode"><option value="onedrive"'+(c.mode==='onedrive'?' selected':'')+'>Automatique avec OneDrive (connexion Microsoft)</option><option value="fichier"'+(c.mode!=='onedrive'?' selected':'')+'>Par fichier (sans connexion)</option></select>'+
   '<label>Lien de partage de mon dossier OneDrive</label><input type="url" id="cLien" value="'+esc(c.lien)+'" placeholder="https://1drv.ms/f/…">'+
   '<label>ID d\'application Microsoft</label><input type="text" id="cCid" value="'+esc(c.cid)+'" placeholder="xxxxxxxx-xxxx-…">'+
-  '<button class="btn pri big" data-act="cfgSave">Enregistrer la configuration</button></div>'+
-  '<div class="card"><h3>Installer sur l\'écran d\'accueil</h3><p class="muted"><b>iPhone</b> (Safari) : bouton Partager → « Sur l\'écran d\'accueil ». <b>Android</b> (Chrome) : menu ⋮ → « Ajouter à l\'écran d\'accueil ».</p></div>'+
+  '<button class="btn pri big" data-act="cfgSave">Enregistrer la configuration</button>'+(cfg&&cfg.cid&&cfg.lien?'</details>':'')+'</div>'+
+  '<div class="card"><h3>Installer sur l\'écran d\'accueil</h3><p class="muted"><b>iPhone</b> (Safari) : bouton Partager (ou « ••• » puis Partager) → « Sur l\'écran d\'accueil ». L\'icône garde ta configuration ; reconnecte-toi une fois à Microsoft dans l\'icône. <b>Android</b> (Chrome) : menu ⋮ → « Ajouter à l\'écran d\'accueil ».</p></div>'+
   '<div class="card"><p class="muted">Version '+APP_VERSION+' · '+items.length+' saisie(s) sur cet appareil</p>'+(cfg?'<button class="btn sm dng" data-act="reset">Réinitialiser cet appareil</button>':'')+'</div>';}
 
 /* ===== Actions ===== */
@@ -341,6 +346,7 @@ function saveAchat(){const D=draft(),a=String(D.debut).trim(),b=String(D.fin).tr
   if(ui.edit){const x=items.find(y=>y.uid===ui.edit);if(x&&!x.statut)Object.assign(x,base);ui.edit=null;}else items.push(Object.assign({uid:uidNew(),creeLe:t},base));
   saveItems();resetDraft({date:D.date});render();toast('Achat enregistré'+(cfg.mode==='onedrive'?' — envoi automatique.':'.'));syncSoon();}
 const ACT={
+  retPend:()=>{ui.tab='retour';ui.edit=null;const L=pendSold(),D=draft();addNums(L.filter(n=>!D.nums.includes(n)));render();toast(L.length+' talon(s) ajouté(s) au retour.');window.scrollTo(0,0);},
   tab:el=>{ui.tab=el.dataset.v;ui.q='';render();window.scrollTo(0,0);},
   syncNow:()=>{if(!cfg){ui.tab='reg';render();return;}if(cfg.mode!=='onedrive'){ui.tab='reg';render();return;}if(meta.err==='login'||!(tok.rt||tok.at)){login();return;}sync(true).then(()=>toast(meta.err?'Erreur : '+meta.err:'Synchronisé.',meta.err?6000:2500));},
   login:login,logout:logout,
