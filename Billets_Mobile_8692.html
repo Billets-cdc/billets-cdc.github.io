@@ -66,7 +66,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .photoBox img{max-width:100%;border-radius:8px;margin:8px 0}
 </style>
 </head><body>
-<header><div><div class="t">Billets des œuvres</div><div class="s" id="who"></div></div><div class="sp"></div><button class="sync" id="syncBtn" data-act="syncNow">…</button></header>
+<header><div><div class="t">Billets des œuvres <span id="ver" style="font-size:11px;font-weight:400;opacity:.75"></span></div><div class="s" id="who"></div></div><div class="sp"></div><button class="sync" id="syncBtn" data-act="syncNow">…</button></header>
 <main id="main"></main>
 <nav id="nav"></nav>
 <div id="toast"></div>
@@ -76,7 +76,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 <input type="file" id="etatIn" accept=".json,application/json,text/plain" hidden>
 <script>
 "use strict";
-const APP_VERSION='261220-m4';
+const APP_VERSION='261222-m6';
 const K={cfg:'b8692m.cfg',items:'b8692m.items',etat:'b8692m.etat',draft:'b8692m.drafts',tok:'b8692m.tok',meta:'b8692m.meta'};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -110,14 +110,17 @@ function saveMeta(){sv(K.meta,meta);}
 const pendingSend=()=>items.filter(x=>!x.envoyeLe||x.modifieLe>x.envoyeLe);
 
 /* ===== Configuration par lien d'installation ===== */
-function readHashCfg(){const m=location.hash.match(/#cfg=([A-Za-z0-9_-]+)/);if(!m)return;
+function cfgEnc(){if(!cfg)return '';const o={cid:cfg.cid||'',role:cfg.role,vid:cfg.vid||'',nom:cfg.nom||'',lien:cfg.lien||'',conseil:cfg.conseil||''};return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+function keepUrl(){if(!cfg)return;const q=new URLSearchParams(location.search);if(q.get('code')||q.get('error'))return;const u=location.pathname+'?cfg='+cfgEnc();if(location.pathname+location.search+location.hash!==u)history.replaceState(null,'',u);}
+function readHashCfg(){const m=location.hash.match(/#cfg=([A-Za-z0-9_-]+)/)||location.search.match(/[?&]cfg=([A-Za-z0-9_-]+)/);if(!m)return;
   try{const s=m[1].replace(/-/g,'+').replace(/_/g,'/'),j=JSON.parse(decodeURIComponent(escape(atob(s+'==='.slice((s.length+3)%4)))));
     if(cfg&&(cfg.vid!==j.vid||cfg.role!==j.role)&&items.length&&!confirm('Ce cellulaire est configuré pour « '+cfg.nom+' ». Le remplacer par « '+j.nom+' » ?\n(Les saisies non envoyées seront conservées.)')){history.replaceState(null,'',location.pathname+location.search);return;}
+    if(cfg&&cfg.vid===(j.vid||'')&&cfg.lien===(j.lien||'')&&cfg.cid===(j.cid||'')&&cfg.role===(j.role==='responsable'?'responsable':'vendeur'))return;
     const keep=cfg&&cfg.lien===j.lien?cfg.drive:null;
     cfg={role:j.role==='responsable'?'responsable':'vendeur',vid:j.vid||'',nom:j.nom||'',cid:j.cid||'',lien:j.lien||'',conseil:j.conseil||'',mode:(j.cid&&j.lien)?'onedrive':'fichier',drive:keep};
     sv(K.cfg,cfg);if(!keep){etat=null;localStorage.removeItem(K.etat);}toast('Application configurée pour '+cfg.nom+'.');
   }catch(e){toast('Lien d\'installation invalide.');}
-  history.replaceState(null,'',location.pathname+location.search);}
+  if(cfg)keepUrl();else history.replaceState(null,'',location.pathname);}
 
 /* ===== Connexion Microsoft (OAuth PKCE) ===== */
 const AUTH='https://login.microsoftonline.com/common/oauth2/v2.0';
@@ -166,8 +169,10 @@ async function sync(manual){if(!cfg)return;if(cfg.mode!=='onedrive'){if(manual)r
   if(!tok.rt&&!tok.at){meta.err='login';saveMeta();syncBadge();if(manual)render();return;}
   busy=true;syncBadge();
   try{const f=await folder();
-    const r=await graph(fpath(f,'etat.json'));if(r.ok)applyEtat(await r.json());else if(r.status!==404)throw new Error('Lecture impossible ('+r.status+')');
-    if(pendingSend().length||manual){const r2=await graph(fpath(f,'saisies.json'));if(r2.ok){const j=await r2.json().catch(()=>null);if(j&&Array.isArray(j.items))mergeRemote(j.items);}
+    const r=await graph(fpath(f,'etat.json'));let E=null;if(r.ok)E=await r.json();else if(r.status!==404)throw new Error('Lecture impossible ('+r.status+')');
+    {const r2=await graph(fpath(f,'saisies.json'));if(r2.ok){const j=await r2.json().catch(()=>null);if(j&&Array.isArray(j.items))mergeRemote(j.items);}}
+    if(E)applyEtat(E);
+    if(pendingSend().length||manual){
       const t0=iso(),w=await graph(fpath(f,'saisies.json'),{method:'PUT',headers:{'Content-Type':'text/plain'},body:JSON.stringify(saisiesDoc(),null,1)});
       if(!w.ok){const j=await w.json().catch(()=>({}));throw new Error('Écriture refusée ('+w.status+(j.error&&j.error.message?' : '+j.error.message:'')+')');}
       items.forEach(x=>{if(!x.envoyeLe||x.modifieLe>x.envoyeLe)x.envoyeLe=t0;});saveItems();}
@@ -267,7 +272,8 @@ function vResume(){if(!etat)return noData();const e=etat,t=e.totaux||{},q=(ui.q|
 function autoMontant(){const D=draft();if(!D.montantMan)D.montant=D.nums.length?String(round2(D.nums.length*prix())).replace('.',','):'';}
 function vVente(){const D=draft(),RT=D.type==='retour';if(!D.mode)D.mode=modes()[0];
   const known=knownSet(),R=role()==='resp',vs=R&&etat?(etat.vendeurs||[]):[];
-  const quick=!R&&etat?(etat.circ||[]).map(x=>x.n).filter(n=>!D.nums.includes(n)):(R&&D.vid?expand(((etat.vendeurs||[]).find(v=>v.id===D.vid)||{}).circPl).filter(n=>!D.nums.includes(n)):[]);
+  const used=new Set();items.forEach(x=>{if(x.type==='achat'||x.supprime||x.statut==='rejete'||x.uid===ui.edit)return;if(R&&(x.vendeurId||'')!==(D.vid||''))return;if(RT?x.type==='retour':true)(x.nums||[]).forEach(n=>used.add(n));});
+  const quick=(!R&&etat?(etat.circ||[]).map(x=>x.n):(R&&D.vid?expand(((etat.vendeurs||[]).find(v=>v.id===D.vid)||{}).circPl):[])).filter(n=>!D.nums.includes(n)&&!used.has(n));
   return (RT?vRetourHist():'')+'<h2>'+(RT?(ui.edit?'Modifier le retour':'Nouveau retour au conseil'):(ui.edit?'Modifier la vente':'Nouvelle vente'))+'</h2><div class="card">'+(RT?'<p class="muted">Les talons vendus et l\'argent que tu remets au responsable.</p>':'')+
   '<label>Date</label><input type="date" data-in="date" value="'+esc(D.date)+'">'+
   (R?'<label>Vendeur</label><select data-chg="vid"><option value="">— Vente directe par le conseil (livrets en stock) —</option>'+vs.map(v=>'<option value="'+esc(v.id)+'"'+(v.id===D.vid?' selected':'')+'>'+esc(v.nom)+' ('+v.circ+')</option>').join('')+'</select>':'')+
@@ -371,6 +377,6 @@ window.addEventListener('online',()=>sync(false));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync(false);});
 setInterval(()=>{if(!document.hidden)sync(false);},60000);
 
-(async()=>{readHashCfg();if(cfg)await handleRedirect();if(!cfg)ui.tab='reg';render();if(cfg&&cfg.mode==='onedrive')sync(true);})();
+(async()=>{const ve=document.getElementById('ver');if(ve)ve.textContent='v '+APP_VERSION;readHashCfg();if(cfg)await handleRedirect();keepUrl();if(!cfg)ui.tab='reg';render();if(cfg&&cfg.mode==='onedrive')sync(true);})();
 </script>
 </body></html>
