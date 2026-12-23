@@ -66,7 +66,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .photoBox img{max-width:100%;border-radius:8px;margin:8px 0}
 </style>
 </head><body>
-<header><div><div class="t">Billets des œuvres <span id="ver" style="font-size:11px;font-weight:400;opacity:.75"></span></div><div class="s" id="who"></div></div><div class="sp"></div><button class="sync" id="syncBtn" data-act="syncNow">…</button></header>
+<header><div><div class="t" style="white-space:nowrap">Billets des œuvres</div><div class="s" id="who"></div><div class="s" id="ver" style="font-size:10.5px;opacity:.7"></div></div><div class="sp"></div><button class="sync" data-act="quit" style="margin-right:6px" title="Quitter">⏻ Quitter</button><button class="sync" id="syncBtn" data-act="syncNow">…</button></header>
 <main id="main"></main>
 <nav id="nav"></nav>
 <div id="toast"></div>
@@ -76,7 +76,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 <input type="file" id="etatIn" accept=".json,application/json,text/plain" hidden>
 <script>
 "use strict";
-const APP_VERSION='261223-m7';
+const APP_VERSION='261223-m8';
 const K={cfg:'b8692m.cfg',items:'b8692m.items',etat:'b8692m.etat',draft:'b8692m.drafts',tok:'b8692m.tok',meta:'b8692m.meta'};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -346,6 +346,16 @@ function saveAchat(){const D=draft(),a=String(D.debut).trim(),b=String(D.fin).tr
   if(ui.edit){const x=items.find(y=>y.uid===ui.edit);if(x&&!x.statut)Object.assign(x,base);ui.edit=null;}else items.push(Object.assign({uid:uidNew(),creeLe:t},base));
   saveItems();resetDraft({date:D.date});render();toast('Achat enregistré'+(cfg.mode==='onedrive'?' — envoi automatique.':'.'));syncSoon();}
 const ACT={
+  quit:async()=>{let ov=document.getElementById('quitOv');if(!ov){ov=document.createElement('div');ov.id='quitOv';ov.style.cssText='position:fixed;inset:0;z-index:9999;background:#0f2d57;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center;font-size:18px;line-height:1.45';document.body.appendChild(ov);}
+    ov.innerHTML='<div style="font-size:42px">⟳</div><p>Envoi de tes saisies…</p>';
+    if(cfg&&cfg.mode==='onedrive'){try{await sync(true);}catch(e){}}
+    const n=pendingSend().length,err=cfg&&cfg.mode==='onedrive'?meta.err:'';
+    const ok=!n&&!err;
+    ov.innerHTML=(ok?'<div style="font-size:52px">✅</div><h2 style="margin:8px 0">Tout est enregistré</h2><p>Tes saisies sont envoyées au conseil.</p>'
+      :'<div style="font-size:52px">⚠️</div><h2 style="margin:8px 0">'+(n?n+' saisie'+(n>1?'s':'')+' pas encore envoyée'+(n>1?'s':''):'Synchro impossible')+'</h2><p>'+(err==='login'?'Tu dois te reconnecter à Microsoft.':err==='hors ligne'?'Pas de connexion Internet.':err?esc(err):(cfg&&cfg.mode!=='onedrive'?'Envoie saisies.json dans Réglages.':''))+'</p><p style="font-size:15px;opacity:.85">Rien n\'est perdu : tout reste sur le cellulaire et partira à la prochaine synchro.</p>')+
+      '<p style="font-size:15px;opacity:.85;margin-top:18px">Pour fermer l\'app : glisse vers le haut depuis le bas de l\'écran (iPhone) ou touche le bouton carré des apps récentes (Android).</p><button class="btn" style="margin-top:20px;background:#fff;color:#0f2d57;min-width:220px" data-act="unquit">Revenir à l\'app</button>';
+    try{window.close();}catch(e){}},
+  unquit:()=>{const ov=document.getElementById('quitOv');if(ov)ov.remove();render();},
   retPend:()=>{ui.tab='retour';ui.edit=null;const L=pendSold(),D=draft();addNums(L.filter(n=>!D.nums.includes(n)));render();toast(L.length+' talon(s) ajouté(s) au retour.');window.scrollTo(0,0);},
   tab:el=>{ui.tab=el.dataset.v;ui.q='';render();window.scrollTo(0,0);},
   syncNow:()=>{if(!cfg){ui.tab='reg';render();return;}if(cfg.mode!=='onedrive'){ui.tab='reg';render();return;}if(meta.err==='login'||!(tok.rt||tok.at)){login();return;}sync(true).then(()=>toast(meta.err?'Erreur : '+meta.err:'Synchronisé.',meta.err?6000:2500));},
