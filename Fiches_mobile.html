@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="fr-CA"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fiches">
+<meta name="robots" content="noindex">
+<title>Fiches des membres</title>
+<style>
+:root{--c:#0b3d91}
+body.a{--c:#7a1020}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,system-ui,sans-serif;background:#f2f2f7;color:#111;font-size:16px;padding-bottom:110px}
+header{position:sticky;top:0;background:var(--c);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 12px 12px;z-index:2}
+.sw{display:flex;background:rgba(255,255,255,.2);border-radius:10px;padding:3px}
+.sw button{flex:1;border:0;background:none;color:#fff;font-size:17px;font-weight:700;padding:9px;border-radius:8px}
+.sw button.on{background:#fff;color:var(--c)}
+main{padding:12px;max-width:640px;margin:auto}
+input,textarea{width:100%;font-size:16px;font-family:inherit;padding:11px;border:1px solid #bbb;border-radius:10px;background:#fff;color:#111}
+label{display:block;font-size:13px;color:#555;margin:10px 0 3px}
+.btn{display:block;width:100%;text-align:center;border:0;border-radius:10px;background:var(--c);color:#fff;font-size:17px;font-weight:700;padding:13px;margin:8px 0}
+.btn.g{background:#fff;color:var(--c);border:1px solid var(--c)}
+.row{background:#fff;border-radius:10px;padding:11px 12px;margin:6px 0}
+.row small{display:block;color:#666}
+.tag{float:right;background:#ffd75e;border-radius:6px;font-size:12px;padding:2px 7px}
+.msg{background:#fff3cd;border-radius:10px;padding:10px;margin:0 0 10px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #ccc;padding:6px 12px calc(6px + env(safe-area-inset-bottom))}
+.info{font-size:13px;color:#555}
+[hidden]{display:none!important}
+</style></head><body>
+<header><div class="sw"><button id="s8692">Conseil 8692</button><button id="s1024">Assemblée 1024</button></div></header>
+<main>
+ <div id="msg" class="msg" hidden></div>
+ <section id="liste">
+  <label class="btn g">📂 Choisir le fichier « Données… »<input id="f" type="file" accept=".json,application/json" hidden></label>
+  <div id="info" class="info"></div>
+  <input id="q" type="search" placeholder="Chercher un nom ou un numéro" hidden>
+  <div id="rows"></div>
+ </section>
+ <section id="fiche" hidden></section>
+</main>
+<div class="bar" id="bar" hidden><button class="btn" id="save"></button><button class="btn g" id="vider">Vider la liste des changements</button></div>
+<script>
+'use strict';
+const CH=[['adresse','Adresse','text'],['ville','Ville','text'],['cp','Code postal','text'],['tel','Téléphone domicile','tel'],['cell','Cellulaire','tel'],['telBureau','Téléphone bureau','tel'],['courriel','Courriel','email'],['remarques','Note','area']];
+const $=id=>document.getElementById(id);
+let cur='8692';
+const E={'8692':{m:[],src:'',chg:{}},'1024':{m:[],src:'',chg:{}}};
+const key=c=>'majfiches.'+c;
+for(const c in E){ try{ E[c].chg=JSON.parse(localStorage.getItem(key(c)))||{}; }catch(e){} }
+try{ cur=localStorage.getItem('majfiches.cur')||cur; }catch(e){}
+function garder(){ try{ localStorage.setItem(key(cur),JSON.stringify(E[cur].chg)); }catch(e){ dire('Le téléphone ne peut pas garder les changements : enregistre le fichier avant de fermer.'); } }
+function el(tag,txt,cls){ const e=document.createElement(tag); if(txt!=null) e.textContent=txt; if(cls) e.className=cls; return e; }
+function dire(t){ $('msg').textContent=t||''; $('msg').hidden=!t; }
+const nomDe=m=>[m.nom,m.prenom].filter(Boolean).join(', ');
+const numDe=m=>String(m.numero||'').replace(/^0+(?=\d)/,'');
+const val=(m,k)=>{ const c=E[cur].chg[m.id]; return c&&c.champs[k]?c.champs[k].apres:String(m[k]||''); };
+const sansAcc=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function liste(){
+  $('fiche').hidden=true; $('liste').hidden=false;
+  const s=E[cur], rows=$('rows'); rows.textContent='';
+  $('q').hidden=!s.m.length;
+  $('info').textContent=s.m.length?s.src+' · '+s.m.length+' fiches':'Aucun fichier chargé pour ce conseil. Le fichier reste sur ton téléphone.';
+  const q=sansAcc($('q').value.trim());
+  s.m.filter(m=>!q||sansAcc(nomDe(m)+' '+m.prenom+' '+m.nom+' '+numDe(m)).includes(q)).sort((a,b)=>nomDe(a).localeCompare(nomDe(b),'fr')).forEach(m=>{
+    const d=el('div',null,'row'); if(s.chg[m.id]) d.append(el('span','modifiée','tag'));
+    d.append(el('b',nomDe(m)), el('small',[numDe(m)&&'Nº '+numDe(m), val(m,'ville'), m.archive&&'archivé'].filter(Boolean).join(' · ')));
+    d.onclick=()=>fiche(m); rows.append(d);
+  });
+  barre();
+}
+function fiche(m){
+  dire(''); $('liste').hidden=true; const f=$('fiche'); f.hidden=false; f.textContent='';
+  const retour=el('button','‹ Retour à la liste','btn g'); retour.onclick=()=>{ liste(); scrollTo(0,0); };
+  f.append(retour, el('h2',nomDe(m)), el('div',numDe(m)?'Nº de membre '+numDe(m):'','info'));
+  CH.forEach(([k,lab,type])=>{
+    const l=el('label',lab), i=el(type==='area'?'textarea':'input'); i.id='c_'+k; l.htmlFor=i.id;
+    if(type!=='area') i.type=type; else i.rows=3;
+    if(type==='email'){ i.autocapitalize='off'; i.autocorrect='off'; }
+    i.value=val(m,k); i.oninput=()=>noter(m,k,i.value); f.append(l,i);
+  });
+  scrollTo(0,0); barre();
+}
+function noter(m,k,v){
+  const s=E[cur], c=s.chg[m.id]||{id:m.id,numero:m.numero||'',nom:m.nom||'',prenom:m.prenom||'',champs:{}};
+  const avant=c.champs[k]?c.champs[k].avant:String(m[k]||'');
+  if(v===avant) delete c.champs[k]; else c.champs[k]={avant,apres:v};
+  c.date=new Date().toISOString();
+  if(Object.keys(c.champs).length) s.chg[m.id]=c; else delete s.chg[m.id];
+  garder(); barre();
+}
+function barre(){
+  const n=Object.keys(E[cur].chg).length; $('bar').hidden=!n;
+  $('save').textContent='💾 Enregistrer les changements ('+n+' fiche'+(n>1?'s':'')+')';
+}
+function choisirCote(c){
+  cur=c; try{ localStorage.setItem('majfiches.cur',c); }catch(e){}
+  document.body.className=c==='1024'?'a':'';
+  $('s8692').className=c==='8692'?'on':''; $('s1024').className=c==='1024'?'on':'';
+  $('q').value=''; liste();
+}
+$('s8692').onclick=()=>{ dire(''); choisirCote('8692'); };
+$('s1024').onclick=()=>{ dire(''); choisirCote('1024'); };
+$('q').oninput=liste;
+$('f').onchange=async ev=>{
+  const file=ev.target.files[0]; ev.target.value=''; if(!file) return;
+  let d; try{ d=JSON.parse((await file.text()).replace(/^\uFEFF/,'')); }catch(e){ return dire('Ce fichier n’est pas un JSON lisible.'); }
+  const nom=String(d&&d.org&&d.org.nom||''), c=/8692/.test(nom)?'8692':/1024/.test(nom)?'1024':null;
+  if(!c||!Array.isArray(d.membres)) return dire('Ce n’est pas un fichier « Données » du 8692 ou du 1024.');
+  const change=c!==cur, s=E[c];
+  s.m=d.membres.filter(m=>m&&m.id); s.src=file.name;
+  s.m.forEach(m=>{ const x=s.chg[m.id]; if(!x) return; for(const k in x.champs) if(String(m[k]||'')===x.champs[k].apres) delete x.champs[k]; if(!Object.keys(x.champs).length) delete s.chg[m.id]; });
+  choisirCote(c); garder();
+  dire(change?'Ce fichier est celui du '+c+' : le commutateur a été placé sur '+c+'.':'');
+};
+$('save').onclick=async()=>{
+  const d=new Date(), p=n=>String(n).padStart(2,'0');
+  const nom='Maj fiches '+cur+' '+d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+'h'+p(d.getMinutes())+'.json';
+  const txt=JSON.stringify({type:'maj-fiches',format:1,conseil:cur,cree:d.toISOString(),changements:Object.values(E[cur].chg)},null,1);
+  const file=new File([txt],nom,{type:'application/json'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    try{ await navigator.share({files:[file]}); }catch(e){ if(e.name!=='AbortError') dire('Le partage a échoué. Réessaie.'); }
+  }else{
+    const a=el('a'); a.href=URL.createObjectURL(file); a.download=nom; document.body.append(a); a.click(); a.remove();
+  }
+};
+$('vider').onclick=()=>{
+  if(!confirm('Effacer les changements du '+cur+' ? Vérifie d’abord que le fichier est enregistré dans OneDrive.')) return;
+  E[cur].chg={}; garder(); liste();
+};
+choisirCote(cur==='1024'?'1024':'8692');
+</script></body></html>
