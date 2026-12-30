@@ -2,7 +2,7 @@
 <html lang="fr-CA"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self'; connect-src https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Fiches">
 <meta name="robots" content="noindex">
@@ -35,6 +35,7 @@ label{display:block;font-size:13px;color:#555;margin:10px 0 3px}
 <main>
  <div id="msg" class="msg" hidden></div>
  <section id="liste">
+  <button class="btn" id="od"></button>
   <label class="btn g">📂 Choisir le fichier « Données… »<input id="f" type="file" accept=".json,application/json" hidden></label>
   <div id="info" class="info"></div>
   <input id="q" type="search" placeholder="Chercher un nom ou un numéro" hidden>
@@ -102,24 +103,29 @@ function choisirCote(c){
   $('s8692').className=c==='8692'?'on':''; $('s1024').className=c==='1024'?'on':'';
   $('q').value=''; liste();
 }
-$('s8692').onclick=()=>{ dire(''); choisirCote('8692'); };
-$('s1024').onclick=()=>{ dire(''); choisirCote('1024'); };
+$('s8692').onclick=()=>{ dire(''); choisirCote('8692'); auto(); };
+$('s1024').onclick=()=>{ dire(''); choisirCote('1024'); auto(); };
 $('q').oninput=liste;
 $('f').onchange=async ev=>{
   const file=ev.target.files[0]; ev.target.value=''; if(!file) return;
   let d; try{ d=JSON.parse((await file.text()).replace(/^\uFEFF/,'')); }catch(e){ return dire('Ce fichier n’est pas un JSON lisible.'); }
   const nom=String(d&&d.org&&d.org.nom||''), c=/8692/.test(nom)?'8692':/1024/.test(nom)?'1024':null;
   if(!c||!Array.isArray(d.membres)) return dire('Ce n’est pas un fichier « Données » du 8692 ou du 1024.');
-  const change=c!==cur, s=E[c];
-  s.m=d.membres.filter(m=>m&&m.id); s.src=file.name;
-  s.m.forEach(m=>{ const x=s.chg[m.id]; if(!x) return; for(const k in x.champs) if(String(m[k]||'')===x.champs[k].apres) delete x.champs[k]; if(!Object.keys(x.champs).length) delete s.chg[m.id]; });
-  choisirCote(c); garder();
+  const change=c!==cur;
+  integrer(c,d,file.name);
   dire(change?'Ce fichier est celui du '+c+' : le commutateur a été placé sur '+c+'.':'');
 };
+function integrer(c,d,source){
+  const s=E[c];
+  s.m=d.membres.filter(m=>m&&m.id); s.src=source;
+  s.m.forEach(m=>{ const x=s.chg[m.id]; if(!x) return; for(const k in x.champs) if(String(m[k]||'')===x.champs[k].apres) delete x.champs[k]; if(!Object.keys(x.champs).length) delete s.chg[m.id]; });
+  choisirCote(c); garder();
+}
 $('save').onclick=async()=>{
   const d=new Date(), p=n=>String(n).padStart(2,'0');
   const nom='Maj fiches '+cur+' '+d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+'h'+p(d.getMinutes())+'.json';
   const txt=JSON.stringify({type:'maj-fiches',format:1,conseil:cur,cree:d.toISOString(),changements:Object.values(E[cur].chg)},null,1);
+  if(jeton()) return envoyer(cur,nom,txt);
   const file=new File([txt],nom,{type:'application/json'});
   if(navigator.canShare&&navigator.canShare({files:[file]})){
     try{ await navigator.share({files:[file]}); }catch(e){ if(e.name!=='AbortError') dire('Le partage a échoué. Réessaie.'); }
@@ -131,5 +137,66 @@ $('vider').onclick=()=>{
   if(!confirm('Effacer les changements du '+cur+' ? Vérifie d’abord que le fichier est enregistré dans OneDrive.')) return;
   E[cur].chg={}; garder(); liste();
 };
+
+/* ===== Connexion OneDrive (Microsoft, code + PKCE, jeton gardé le temps de la session) ===== */
+const APP='990f86b7-1140-4b07-8151-1198ca0546b2', RETOUR='https://billets-cdc.github.io/Fiches_mobile.html';
+const AUTH='https://login.microsoftonline.com/consumers/oauth2/v2.0', GRAPH='https://graph.microsoft.com/v1.0/me/drive/root:/';
+const DOSSIER={'8692':['Chevalier 8692','Échange fiches'],'1024':['Chevalier 1042','Échange fiches']};
+const chemin=(...p)=>p.map(encodeURIComponent).join('/');
+const b64=u=>btoa(String.fromCharCode(...u)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const hasard=()=>b64(crypto.getRandomValues(new Uint8Array(32)));
+function jeton(){ try{ const t=JSON.parse(sessionStorage.getItem('majfiches.jeton')); return t&&t.fin>Date.now()?t.v:null; }catch(e){ return null; } }
+function oublier(){ try{ sessionStorage.removeItem('majfiches.jeton'); }catch(e){} boutonOD(); }
+function boutonOD(){ $('od').textContent=jeton()?'🔄 Relire le fichier dans OneDrive':'☁ Se connecter à OneDrive'; }
+async function connecter(){
+  const v=hasard(), etat=hasard();
+  localStorage.setItem('majfiches.pkce',JSON.stringify({v,etat}));
+  const defi=b64(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v))));
+  location.assign(AUTH+'/authorize?'+new URLSearchParams({client_id:APP,response_type:'code',redirect_uri:RETOUR,response_mode:'query',scope:'Files.ReadWrite',state:etat,code_challenge:defi,code_challenge_method:'S256'}));
+}
+async function retourConnexion(){
+  const q=new URLSearchParams(location.search); if(!q.has('code')&&!q.has('error')) return;
+  let p=null; try{ p=JSON.parse(localStorage.getItem('majfiches.pkce')); localStorage.removeItem('majfiches.pkce'); }catch(e){}
+  history.replaceState(null,'',location.pathname);
+  if(!p||q.get('state')!==p.etat) return dire('Connexion interrompue. Touche « Se connecter à OneDrive » de nouveau.');
+  if(q.has('error')) return dire('Microsoft a refusé la connexion : '+q.get('error'));
+  const r=await fetch(AUTH+'/token',{method:'POST',body:new URLSearchParams({client_id:APP,grant_type:'authorization_code',code:q.get('code'),redirect_uri:RETOUR,code_verifier:p.v})});
+  const j=await r.json();
+  if(!j.access_token) return dire('Connexion impossible : '+(j.error||r.status));
+  sessionStorage.setItem('majfiches.jeton',JSON.stringify({v:j.access_token,fin:Date.now()+(j.expires_in-60)*1000}));
+}
+async function graph(url,opt={}){
+  const r=await fetch(url,{...opt,headers:{...opt.headers,Authorization:'Bearer '+jeton()}});
+  if(r.status===401){ oublier(); throw new Error('la connexion est expirée, reconnecte-toi'); }
+  if(r.status===404) throw new Error('dossier introuvable dans OneDrive');
+  if(!r.ok) throw new Error('erreur OneDrive '+r.status);
+  return r.json();
+}
+async function lireOD(c){
+  dire('Lecture dans OneDrive…');
+  try{
+    let url=GRAPH+chemin(...DOSSIER[c])+':/children?$top=200', L=[];
+    while(url){ const j=await graph(url); L=L.concat(j.value||[]); url=j['@odata.nextLink']; }
+    const f=L.filter(x=>x.file&&x.name.normalize('NFC').startsWith('Données fiches '+c)&&/\.json$/i.test(x.name)).sort((a,b)=>a.lastModifiedDateTime<b.lastModifiedDateTime?1:-1)[0];
+    if(!f) return dire('Aucun fichier « Données fiches '+c+' » dans « '+DOSSIER[c].join(' / ')+' ».');
+    let lien=f['@microsoft.graph.downloadUrl'];
+    if(!lien) lien=(await graph('https://graph.microsoft.com/v1.0/me/drive/items/'+encodeURIComponent(f.id)))['@microsoft.graph.downloadUrl'];
+    const d=JSON.parse((await (await fetch(lien)).text()).replace(/^\uFEFF/,''));
+    if(!String(d.org&&d.org.nom).includes(c)||!Array.isArray(d.membres)) return dire('Le fichier « '+f.name+' » n’est pas celui du '+c+'.');
+    if(cur!==c) return;
+    integrer(c,d,f.name); dire('');
+  }catch(e){ dire('Lecture impossible : '+e.message+'. Tu peux aussi choisir le fichier à la main.'); }
+}
+async function envoyer(c,nom,txt){
+  dire('Envoi dans OneDrive…');
+  try{
+    await graph(GRAPH+chemin(...DOSSIER[c],nom)+':/content',{method:'PUT',headers:{'Content-Type':'application/json'},body:txt});
+    dire('✔ Enregistré dans « '+DOSSIER[c].join(' / ')+' » : '+nom);
+    scrollTo(0,0);
+  }catch(e){ dire('Envoi impossible : '+e.message+'. Tes changements sont gardés sur le téléphone.'); scrollTo(0,0); }
+}
+function auto(){ if(jeton()&&!E[cur].m.length) lireOD(cur); }
+$('od').onclick=()=>jeton()?lireOD(cur):connecter().catch(()=>dire('Connexion impossible sur ce navigateur.'));
 choisirCote(cur==='1024'?'1024':'8692');
+retourConnexion().catch(()=>dire('Connexion impossible. Vérifie le réseau.')).then(()=>{ boutonOD(); auto(); });
 </script></body></html>
