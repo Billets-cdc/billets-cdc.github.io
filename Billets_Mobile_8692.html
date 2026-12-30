@@ -5,10 +5,11 @@
 <meta name="theme-color" content="#1f3a5f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Billets 8692">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-<link rel="icon" type="image/png" sizes="180x180" href="apple-touch-icon.png">
-<title>Billets 8692 – Cellulaire</title>
+<meta name="apple-mobile-web-app-title" content="Billets des œuvres">
+<meta name="application-name" content="Billets des œuvres">
+<link rel="apple-touch-icon" sizes="180x180" href="icone-billets.png">
+<link rel="icon" type="image/png" sizes="180x180" href="icone-billets.png">
+<title>Billets des œuvres</title>
 <style>
 :root{--ink:#1f2933;--muted:#667085;--line:#d9dee5;--bg:#f4f6f8;--card:#fff;--brand:#1f3a5f;--brand2:#2f5d94;--pos:#1b6e3c;--neg:#a12d2d;--warn:#b26a00;--okbg:#e7f4ec;--badbg:#fbeaea;--warnbg:#fff4e0}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -78,7 +79,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 <input type="file" id="etatIn" accept=".json,application/json,text/plain" hidden>
 <script>
 "use strict";
-const APP_VERSION='261230-m9';
+const APP_VERSION='261230-m10';
 const K={cfg:'b8692m.cfg',items:'b8692m.items',etat:'b8692m.etat',draft:'b8692m.drafts',tok:'b8692m.tok',meta:'b8692m.meta'};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
